@@ -1,4 +1,7 @@
 import { startApi } from "./api.js";
+import {events} from "./modules/accueil/index.js";
+import {schedule} from "./modules/catalogue/jobs.js";
+import {handle as catalogueInteraction} from "./modules/catalogue/commands.js";
 import { startRoleRules } from "./services/roleRules.js";
 import {
   Client,
@@ -56,6 +59,7 @@ export function createApplication(client = null) {
   client.commands = new Collection();
   let api;
   let stopRules;
+  let stopEvents,stopJobs;
   let stopped = false;
   let memberStartup = Promise.resolve();
 
@@ -64,6 +68,8 @@ export function createApplication(client = null) {
     // les modifications de /config prennent effet sans redémarrage.
     startStatusRoleService(client);
     startWelcomeService(client);
+    stopEvents=events(client);
+    stopJobs=schedule(client);
     memberStartup = startMemberCountService(client).catch((err) => {
       console.error(
         `[alln-utils] démarrage compteur membres: ${err.stack ?? err.message}`,
@@ -84,6 +90,7 @@ export function createApplication(client = null) {
     try {
       if (stopped || !isAllowedGuild(interaction.guildId))
         return safeError(interaction, "Serveur non autorisé.");
+      if(interaction.customId?.startsWith("catalogue:")||interaction.isAutocomplete?.()&&["recherche","avis","collection"].includes(interaction.commandName))return await catalogueInteraction(interaction);
       if (interaction.isChatInputCommand()) {
         const command = client.commands.get(interaction.commandName);
         if (!command) return safeError(interaction, "Commande inconnue.");
@@ -185,6 +192,7 @@ export function createApplication(client = null) {
       await stopRules?.();
       stopStatusRoleService(client);
       stopWelcomeService();
+      stopEvents?.();stopJobs?.();
       if (api?.listening)
         await new Promise((resolve) => {
           api.close(resolve);

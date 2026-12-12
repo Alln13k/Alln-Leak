@@ -1,0 +1,37 @@
+# Commandes Discord
+
+- /action — Exécuter une commande personnalisée
+- /automod — Affiche les paramètres de l'auto-modération
+- /avis — Noter une ressource
+- /ban — Bannit un membre du serveur
+- /blacklist — Gère la blacklist du serveur
+- /clear — Supprime des messages
+- /collection — Ajouter une ressource ou partager une liste
+- /config — Centre de configuration unifié du bot
+- /demander — Proposer une ressource au vote
+- /embed — Publie un embed personnalisé avec image
+- /favoris — Consulter ses favoris
+- /giveaway — Gère un giveaway
+- /help_panel — Affiche le panneau d'aide
+- /history — Affiche les notes d'un utilisateur
+- /invitations — Classement des invitations observées
+- /kick — Expulse un membre du serveur
+- /leak — Gérer les publications
+- /logs — Affiche l’état de la journalisation
+- /mute — Rend muet un membre
+- /note — Ajoute une note sur un utilisateur
+- /poll — Crée un sondage simple
+- /publier — Ouvrir le formulaire de publication
+- /raidmode — Active ou désactive le raid mode
+- /recherche — Explorer les ressources
+- /rules_panel — Affiche le panneau d'acceptation des règles
+- /scamcheck — Vérifie un lien ou un utilisateur pour un éventuel scam
+- /security — Commandes de sécurité
+- /stats — Affiche les statistiques du serveur
+- /statusrole — Gère le watcher de statut automatique
+- /suggest — Envoie une suggestion au staff
+- /suivre — Activer ou couper les notifications privées
+- /ticket — Gère un ticket
+- /ticket_panel — Affiche le panel d'ouverture de tickets
+- /unmute — Retire le timeout d'un membre
+- /warn — Gère les warns d'un utilisateur

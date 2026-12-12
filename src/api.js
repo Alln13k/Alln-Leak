@@ -1,4 +1,12 @@
 import { createServer } from "node:http";
+import {
+  settings,
+  directory,
+  configure,
+} from "./modules/catalogue/settings.js";
+import { social } from "./modules/catalogue/commands.js";
+import { announce } from "./modules/accueil/index.js";
+import { writeStore } from "./store.js";
 import { timingSafeEqual, randomUUID } from "node:crypto";
 import {
   getRules,
@@ -53,6 +61,9 @@ export function startApi(client) {
         if (path === "/api/state")
           return reply(200, {
             ready: client.isReady(),
+            community: settings(),
+            directory: directory(client),
+            social: social(),
             guildId: process.env.GUILD_ID,
             leaks: listLeaks(),
             rules: getRules(),
@@ -75,7 +86,12 @@ export function startApi(client) {
         }
         if (path === "/api/leaks") return reply(200, searchLeaks(query));
         if (path === "/api/catalog")
-          return reply(200, searchLeaks({ ...query, publicOnly: true }));
+          return reply(
+            200,
+            settings().catalogue
+              ? searchLeaks({ ...query, publicOnly: true })
+              : { items: [], total: 0, categories: [], page: 1, limit: 20 },
+          );
         if (path === "/api/rules")
           return reply(200, { rules: getRules(), sync: roleRulesStatus() });
         if (path === "/api/commands")
@@ -102,7 +118,48 @@ export function startApi(client) {
         if (!input || typeof input !== "object" || Array.isArray(input))
           return reply(400, { error: "Objet JSON attendu" });
         let result;
-        if (path === "/api/leaks")
+        if (path === "/api/community") {
+          if (input.action === "test") {
+            const guild = client.guilds.cache.get(process.env.GUILD_ID);
+            if (!settings().accueil || !settings().welcome)
+              throw Error("Accueil inactif");
+            await announce(
+              {
+                user: {
+                  bot: false,
+                  username: client.user.username,
+                  displayAvatarURL: (opts) =>
+                    client.user.displayAvatarURL(opts),
+                },
+                guild,
+                id: client.user.id,
+              },
+              "welcome",
+              { ...settings(), dm: false },
+            );
+            result = { ok: true };
+          } else if (input.action === "status") {
+            const db = social(),
+              r = db.requests[input.id];
+            if (
+              !r ||
+              !["En cours", "Ajoutée", "Refusée"].includes(input.status)
+            )
+              throw Error("Demande invalide");
+            if (input.status === "Ajoutée" && r.status !== input.status)
+              await client.guilds.cache
+                .get(process.env.GUILD_ID)
+                .channels.cache.get(r.channel)
+                .send({
+                  content: "<@" + r.author + "> Ressource ajoutée : " + r.title,
+                  allowedMentions: { parse: [], users: [r.author] },
+                });
+            const latest = social();
+            latest.requests[input.id].status = input.status;
+            writeStore("social", latest);
+            result = { ok: true };
+          } else result = configure(client, input.patch);
+        } else if (path === "/api/leaks")
           result = await mutateLeak(client, input.action, input);
         else if (path === "/api/rules")
           result = { rules: await saveGuildRules(client, input.rules) };

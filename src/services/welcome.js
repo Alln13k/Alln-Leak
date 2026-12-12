@@ -1,4 +1,5 @@
 import { Events } from 'discord.js';
+import {settings} from "../modules/catalogue/settings.js";
 import { isAllowedGuild } from '../scope.js';
 import { getConfig } from '../config.js';
 import { log } from '../logger.js';
@@ -8,6 +9,9 @@ let memberAddHandler = null;
 
 export function renderWelcomeMessage(template, member, guild) {
   const variables = {
+    '{date}': new Date().toLocaleDateString('fr-FR'),
+    '{role}': member.roles?.highest?.name ?? 'membre',
+    '{channel}': guild?.systemChannel?.name ?? 'accueil',
     '{mention}': `<@${member.id}>`,
     '{user}': member.user?.tag ?? member.displayName ?? member.id,
     '{username}': member.user?.username ?? member.displayName ?? member.id,
@@ -61,6 +65,7 @@ export async function sendWelcomeMessage(client, member, channelOverride = null)
 export function startWelcomeService(client) {
   stopWelcomeService();
   memberAddHandler = (member) => {
+    if(settings().accueil)return;
     sendWelcomeMessage(client, member).catch((err) => {
       console.error(`[alln-utils] welcome ${member.id}: ${err.stack ?? err.message}`);
     });

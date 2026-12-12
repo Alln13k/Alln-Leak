@@ -5,16 +5,16 @@
   "type": "module",
   "main": "src/index.js",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "start": "node src/index.js",
     "deploy": "node deploy-commands.js",
-    "check": "node scripts/check-isolated.mjs",
-    "test": "node --test tests/*.test.js",
-    "build": "node scripts/build.mjs"
+    "check": "node scripts/check-isolated.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.16.3",
     "dotenv": "^16.4.5"
   }

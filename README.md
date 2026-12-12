@@ -1,3 +1,12 @@
+# ALLN UTILS
+
+Bot discord.js v14. Voir [installation](SETUP.md), [commandes générées](COMMANDES.md) et [journal](CHANGELOG.md).
+
+src/application.js gère les événements. src/commands charge les commandes slash. src/services/leaks.js synchronise les messages. src/modules/catalogue contient réglages, actions, tâches et contrôle des liens. src/modules/accueil produit les messages et cartes. src/api.js dessert le panel. src/store.js conserve les fichiers JSON.
+
+npm run check valide les commandes et les interactions. node --test tests/*.test.js exécute les tests. node scripts/commandes.mjs régénère la liste. Le panel se trouve dans la branche web. Les nouveaux réglages sont dans Configuration et Publications.
+
+
 # ALLN LEAK — bot Discord
 
 Branche `bot` du dépôt [Alln13k/Alln-Leak](https://github.com/Alln13k/Alln-Leak).
