@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler from "../../web/api/control.js";
+import handler from "../api/control.js";
 
 test("Vercel proxy denies anonymous access and forwards only permitted resources", async () => {
   process.env.PANEL_ADMIN_KEY = "p".repeat(64);

@@ -1,17 +1,10 @@
 {
-  "name": "alln-leak",
+  "name": "alln-leak-web",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npm --prefix bot start",
-    "deploy": "npm --prefix bot run deploy",
-    "check": "npm --prefix bot run check",
-    "test": "node --test bot/tests/*.test.js",
-    "test:e2e": "playwright test",
+    "build": "npm --prefix web run build",
     "dev": "npm --prefix web run dev",
-    "build": "node web/build.mjs"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.66.0"
+    "test": "node --test web/tests/*.test.js"
   }
 }

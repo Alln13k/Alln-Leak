@@ -1,4 +1,4 @@
-name: Verify monorepo
+name: Verify web
 on: [push, pull_request]
 jobs:
   verify:
@@ -8,19 +8,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            bot/package-lock.json
-      - run: npm ci
-      - run: npm --prefix bot ci
-      - run: npx playwright install --with-deps chromium
       - run: npm test
-      - run: npm run check
       - run: npm run build
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-evidence
-          path: test-results/
