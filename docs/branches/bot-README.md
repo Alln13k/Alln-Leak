@@ -17,6 +17,9 @@ transférés dans le .env distant et confirmés présents sans affichage des val
 Les 27 commandes sont enregistrées sur Discord ; le salon 📦・leak est configuré.
 Le déploiement du code 3246698 est accepté par Wispbyte mais initialement retenu
 par sa limite horaire jusqu’à 14 h 13 min 48 s (Paris).
+Le pull est terminé à 14 h 14 : fichiers présents à la racine et .env conservé
+avec ses 8 variables. L’installation/build restent en attente du Start manuel
+dans la console. Lancement effectif et connexion Discord non encore confirmés.
 L’API reste locale tant qu’un endpoint HTTPS n’est pas configuré. Le guide Oracle
 ci-dessous reste une alternative ; le déploiement demandé utilise Wispbyte.
 

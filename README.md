@@ -28,6 +28,10 @@ Le MCP confirme 8 variables distantes renseignées ; Discord confirme les trois
 intents privilégiés (membres, présence, contenu des messages). La CI bot 48978075581
 est verte : build, tests et vérifications. Aucune connexion effective depuis
 Wispbyte n’est annoncée avant observation du démarrage dans ses logs.
+À 14 h 14 (Paris), Wispbyte confirme le code 3246698 récupéré : src/, scripts/,
+index.js, package.json et package-lock.json sont sur le serveur, à la racine.
+Le .env conserve ses 8 variables après le transfert GitHub. Le déploiement est
+waiting, install/build en attente du premier Start manuel ; live_commit reste nul.
 
 ## Correction : code à la racine des branches dédiées
 

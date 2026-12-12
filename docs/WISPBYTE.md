@@ -66,3 +66,7 @@ Le déploiement est initialement retenu jusqu’à 14 h 13 min 48 s (Paris) par 
 limite horaire Wispbyte ; attendre sa récupération avant le premier démarrage.
 La CI du commit 3246698 est verte (run 48978075581). Discord confirme que les
 intents membres, présences et contenu des messages sont déjà autorisés.
+À 14 h 14 (Paris), le pull GitHub est terminé : fichiers à la racine confirmés par
+le MCP, .env et ses 8 variables conservés. Le serveur reste offline, le déploiement
+waiting ; npm ci et npm run build attendent le premier Start manuel. live_commit
+est nul : la connexion du processus Wispbyte à Discord n’est pas encore vérifiée.
