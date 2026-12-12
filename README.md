@@ -70,8 +70,8 @@ la branche web ; les parcours complets bot/panel restent dans main.
   du bot ; CI, guide Oracle et commandes PM2 adaptés aux chemins racine.
   vercel.json désactive les déploiements du bot. Les fichiers .env locaux ne sont
   ni déplacés ni versionnés ; les secrets de Vercel restent inchangés.
-- Vérification précédente : 10 tests et 27 commandes validés. La migration des
-  chemins est vérifiée à nouveau dans un export autonome avant publication.
+- Migration vérifiée dans un export autonome : npm ci, 10 tests et contrôles
+  isolés des 27 commandes réussis sur le code 3385e94. Aucun bot réel lancé.
 - À faire : installer le bot sur Oracle, renseigner Discord et le salon cible,
 activer les intents nécessaires, vérifier les permissions et relier BOT_API_URL.
 - Pour les prochaines modifications, utiliser cette branche et mettre à jour ce
