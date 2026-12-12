@@ -1,6 +1,45 @@
 import { test, expect } from "@playwright/test";
 const key = "fixture-panel-key-".repeat(5);
 
+test("monochrome typography stays readable and keeps accessible names", async ({
+  page,
+}) => {
+  await page.goto("/admin.html");
+  await page.evaluate(() => document.fonts.ready);
+  const type = await page
+    .locator("#login-section h1")
+    .evaluate((element) => ({
+      font: getComputedStyle(element).fontFamily,
+      color: getComputedStyle(element).color,
+    }));
+  expect(type.font).toContain("Syne");
+  expect(type.color).toBe("rgb(237, 237, 237)");
+  expect(
+    await page
+      .locator(".field-caption")
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontFamily),
+  ).toContain("IBM Plex Mono");
+  expect(
+    await page
+      .locator(".editor")
+      .first()
+      .evaluate((element) => getComputedStyle(element).backdropFilter),
+  ).toBe("none");
+  expect(
+    await page.evaluate(() =>
+      [...document.fonts]
+        .filter((font) => ["Syne", "IBM Plex Mono"].includes(font.family))
+        .every((font) => font.status === "loaded"),
+    ),
+  ).toBe(true);
+  const button = page.getByRole("button", { name: /Ouvrir le panel/ });
+  await button.hover();
+  await expect(button).toHaveAccessibleName(/Ouvrir le panel/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".decode-overlay")).toHaveCount(0);
+});
+
 test("complete panel flow persists changes and publishes only public resources", async ({
   page,
   request,

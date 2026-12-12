@@ -15,7 +15,7 @@
 | Configuration stricte et synchronisée | config.js, panelConfig.js, tests invalides sans écriture partielle |
 | Audit dédié | GET /api/audit, tests API, affichage navigateur |
 | Proxy serveur authentifié | webProxy.test.js, refus d’accès navigateur et aucun secret retourné |
-| UI Liquid Glass sans perte métier | 3 scénarios Chromium ; captures desktop/mobile inspectées |
+| UI Signal & Bruit sans perte métier | 4 scénarios Chromium ; typo, noms accessibles et captures inspectées |
 | Responsive et accessibilité | dock connecté, onglets, mode réduit, annulation de confirmation |
 | Déploiement uniquement web | dry-run Vercel : 19 fichiers non vides, web/package.json présent, aucun fichier inattendu |
 | Secrets hors code | exclusions Git/Vercel ; variables Vercel Hidden/Secret confirmées |
@@ -26,7 +26,7 @@ Commandes exécutées avec succès :
 npm test             11/11
 npm run check        6 scripts, 27 commandes, 50 clés, interactions/services validés
 npm run build        dist généré
-npm run test:e2e     3/3 Chromium
+npm run test:e2e     4/4 Chromium pour la passe monochrome
 node --check         75 fichiers JS, aucune erreur
 git diff --check     aucune erreur
 ```

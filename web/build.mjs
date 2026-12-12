@@ -10,6 +10,7 @@ for (const name of [
   "style.css",
   "glass.css",
   "effects.js",
+  "signal.js",
 ])
   await copyFile(
     new URL(`public/${name}`, root),

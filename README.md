@@ -1,5 +1,32 @@
 # ALLN LEAK
 
+## Direction artistique — Signal & Bruit
+
+Nouvelle passe visuelle : palette noir/blanc, grille et typographie Syne (titres),
+Inter (lecture), IBM Plex Mono (labels/index/boutons). Les contrats métier restent
+inchangés. Le fichier glass.css garde son URL pour compatibilité mais reçoit le
+nouveau design plat. Décodage et glitch limités aux textes d’interface, avec texte
+accessible préservé et mouvement réduit respecté. Validation et captures en cours.
+
+Les polices sont auto-hébergées avec leurs licences. Le style plat remplace les
+aurores colorées et les panneaux floutés ; les URLs/classes existantes sont conservées.
+
+`web/public/signal.js` ajoute le décodage via un calque aria-hidden sans remplacer
+le texte accessible, glitches rares, curseur/réticule et horloge réelle. Aucun
+appel API ni état métier modifié. Pas de WebGL ; le fond est typographique/CSS.
+
+Contrôle d’accessibilité : les crochets sont dessinés en bordures CSS, sans texte
+ajouté au nom accessible des boutons. Les tranches de glitch sont aria-hidden.
+
+Un scénario dédié vérifie les familles de polices réellement chargées, la palette
+et les noms accessibles. Les labels de navigation restent visibles dans le dock,
+y compris avec leurs wrappers de décodage. Le vérificateur live suit les nouveaux assets.
+
+Résultat de la passe : quatre scénarios Chromium réussis, captures desktop/mobile
+inspectées. Les formulaires, commandes, rôles, configuration et confirmations
+conservent leurs parcours. Le fond typographique se désactive avec
+--background-mark-opacity:0 ; --glitch-intensity:0 coupe les glitches.
+
 Le .vercelignore racine exclut explicitement bot/, tests, données et .env des
 envois CLI. Déployer depuis la racine avec --project alln-leak-panel ; depuis
 web/, le Root Directory configuré produirait un chemin web/web incorrect.
@@ -11,7 +38,7 @@ Guides de déploiement : [Oracle Free et PM2](docs/ORACLE.md),
 [Vercel et variables serveur](docs/VERCEL.md). La passe visuelle conserve les
 contrats métier ; l’intensité zéro est acceptée pour désactiver tilt/magnétisme.
 
-Design et réglage des effets : [Liquid Glass](docs/DESIGN.md).
+Design et réglage des effets : [Signal & Bruit](docs/DESIGN.md).
 
 Preuves et limites des contrôles : [Vérification](docs/VERIFICATION.md).
 Captures : [desktop](docs/screenshots/panel-desktop.png),
@@ -40,8 +67,8 @@ réponses API 503 maîtrisées en attendant le VPS. La CI GitHub Linux est verte
   autorisation explicite. Aucune valeur n’est imprimée dans les logs.
 - BOT_API_URL sera configuré après l’installation du bot et du HTTPS sur le VPS.
   Le panel affiche l’indisponibilité réelle tant que ce raccordement manque.
-- Tests actuels : 11 tests bot/API/proxy, six contrôles historiques et trois parcours
-  Chromium réussis, avec refonte visuelle Liquid Glass et modes desktop/mobile.
+- Socle bot validé : 11 tests bot/API/proxy et six contrôles historiques. La passe
+  monochrome ajoute un contrôle typographique aux trois parcours Chromium existants.
 
 ## Arborescence
 
@@ -77,8 +104,9 @@ web/
   public/admin.html          Panel administrateur
   public/app.js              Formulaires et interactions d’administration
   public/style.css           Styles responsive partagés
-  public/glass.css           Identité Liquid Glass et variables d’effets
+  public/glass.css           Identité monochrome (URL conservée) et tokens
   public/effects.js          Animations, confirmations et accessibilité
+  public/signal.js           Décodage accessible, glitch rare, réticule et horloge
   public/fonts/              Polices WOFF2 locales et licences
   api/control.js             Proxy privé authentifié
   api/catalog.js             Façade publique filtrée
@@ -193,6 +221,12 @@ Vercel : root `web`, framework Other, build `npm run build`, sortie `dist`, Node
 ce déploiement. Les réglages de build proviennent de web/vercel.json.
 
 ## Changelog de la passe
+
+- Signal & Bruit remplace Liquid Glass sur le panel : noir/blanc, surfaces planes,
+  grille et Syne/Inter/IBM Plex Mono. Aucun fichier du bot ni API modifiés.
+- Décodage accessible, glitch rare et réticule ; arrière-plan CSS sans WebGL.
+- Les réglages de la nouvelle direction sont dans docs/DESIGN.md ; les notes
+  Liquid Glass ci-dessous constituent l’historique de la livraison précédente.
 
 - Code et refonte poussés ; production Vercel READY pour ac4d752, deux fonctions
   web uniquement. Rapport live : 14 contrôles réussis, aucune erreur JavaScript.
