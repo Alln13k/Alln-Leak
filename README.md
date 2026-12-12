@@ -78,9 +78,10 @@ indisponibilité explicite (503), aucune donnée fictive en production.
   Vercel utilise désormais la racine du dépôt, branche de production web.
   Les variables sensibles existantes sont conservées. Les contrats API et le
   rendu restent identiques. README et guide Vercel mis à jour avec les chemins.
-- Vérification précédente : 18 contrôles de production réussis sur le code
-  04bd665. La migration est vérifiée par un nouveau build et un test du proxy,
-  puis un contrôle du domaine de production après déploiement.
+- Migration vérifiée : test du proxy et build réussis dans un export autonome.
+  Code web 2fdb9aa en production READY, domaine stable vérifié à 13 h 45 (Paris) :
+  18 contrôles réussis, aucune erreur JavaScript. Rapport dans
+  docs/live-verification.json. Les 503 API attendent le raccordement du bot Oracle.
 - Même intervention : coins arrondis, Manrope grasse auto-hébergée, liquid glass,
 flottement et tilt 3D ; contrôle desktop/mobile et mouvement réduit dans main.
 - À faire : installer le bot Oracle depuis la branche bot, définir BOT_API_URL,
