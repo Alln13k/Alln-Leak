@@ -1,5 +1,34 @@
 # ALLN LEAK
 
+## Hébergement du bot sur Wispbyte
+
+Le propriétaire remplace l’installation Oracle prévue par son serveur Wispbyte
+« Alln UTILS » (4fed8be9, gratuit). Le MCP confirme la liaison GitHub vers la
+branche bot à la racine, avec npm ci puis npm run build. Une commande build de
+validation syntaxique est ajoutée au bot pour rendre ce pipeline exécutable.
+Le point d’entrée index.js à la racine importe src/index.js : pas de PM2 dans le
+conteneur Wispbyte, un seul processus géré par l’hébergeur. Node 22 recommandé.
+docs/WISPBYTE.md documente le lancement, les variables et les limites observées.
+Les variables locales valides seront transférées par les setters .env du MCP,
+sans secret dans Git ni dans la documentation. LEAK_CHANNEL_ID n’est pas encore
+configuré. L’API reste en écoute locale jusqu’à disposer d’un accès HTTPS validé.
+Le serveur est actuellement éteint ; le premier démarrage d’un serveur gratuit
+nécessite l’action du propriétaire dans la console Wispbyte.
+Le build local valide 81 fichiers JavaScript. Les clés DISCORD_TOKEN, CLIENT_ID,
+GUILD_ID, BOT_API_SECRET et NODE_ENV sont confirmées présentes dans le .env distant
+(valeurs masquées). L’accès MCP gratuit est actif ; la console et les fichiers
+sont autorisés, les réglages de startup ne sont pas exposés par cette connexion.
+Le salon unique 📦・leak (1574921780727128214) a été retrouvé via Discord et
+configuré dans les .env local et distant. L’identité Alln UTILS correspond au
+CLIENT_ID ; les 27 commandes ont été enregistrées sur le serveur configuré.
+Code publié sur bot : 3246698b0e5872255cbcd6f3ef3552a259c439cc. Wispbyte l’a
+mis en file jusqu’au 12 décembre à 14 h 13 min 48 s (Paris), limite horaire.
+Le .env distant contient aussi BOT_API_HOST=127.0.0.1 et BOT_API_PORT=3001.
+Le MCP confirme 8 variables distantes renseignées ; Discord confirme les trois
+intents privilégiés (membres, présence, contenu des messages). La CI bot 48978075581
+est verte : build, tests et vérifications. Aucune connexion effective depuis
+Wispbyte n’est annoncée avant observation du démarrage dans ses logs.
+
 ## Correction : code à la racine des branches dédiées
 
 La demande suivante remonte le contenu de bot/ à la racine de `bot`, et web/

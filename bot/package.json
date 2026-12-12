@@ -5,6 +5,7 @@
   "type": "module",
   "main": "src/index.js",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "start": "node src/index.js",
     "deploy": "node deploy-commands.js",
     "check": "node scripts/check-isolated.mjs"

@@ -4,6 +4,22 @@ Branche `bot` du dépôt [Alln13k/Alln-Leak](https://github.com/Alln13k/Alln-Lea
 Le site et le panel sont développés sur la branche `web` et hébergés sur Vercel.
 `main` conserve le monorepo historique et les tests d’intégration croisés.
 
+## Déploiement actuel : Wispbyte
+
+Serveur « Alln UTILS » (4fed8be9), branche bot synchronisée à la racine à chaque
+push. Pipeline : npm ci puis npm run build. Node 22, entrée index.js ou npm start.
+scripts/build.mjs contrôle la syntaxe sans démarrer le bot. Wispbyte gère le
+processus : pas de PM2 dans ce conteneur. Voir [docs/WISPBYTE.md](docs/WISPBYTE.md).
+Le .env est configuré séparément, hors Git ; data/ doit être conservé entre déploiements.
+Le premier Start sur le plan gratuit doit être effectué dans la console Wispbyte.
+Build local : 81 fichiers validés. Identifiants Discord, secret API et NODE_ENV
+transférés dans le .env distant et confirmés présents sans affichage des valeurs.
+Les 27 commandes sont enregistrées sur Discord ; le salon 📦・leak est configuré.
+Le déploiement du code 3246698 est accepté par Wispbyte mais initialement retenu
+par sa limite horaire jusqu’à 14 h 13 min 48 s (Paris).
+L’API reste locale tant qu’un endpoint HTTPS n’est pas configuré. Le guide Oracle
+ci-dessous reste une alternative ; le déploiement demandé utilise Wispbyte.
+
 ## Architecture et fonctionnalités
 
 ```text
@@ -17,6 +33,7 @@ package.json             dépendances et scripts du bot
 package-lock.json        versions verrouillées
 .env.example             variables sans secrets
 docs/ORACLE.md             installation Oracle Free, PM2, HTTPS, sauvegarde
+docs/WISPBYTE.md           hébergement actuel, GitHub, .env et démarrage gratuit
 .github/workflows/ci.yml   tests et vérifications à chaque push
 vercel.json                garde-fou désactivant Vercel ; aucun code du site
 README.md                  passation de cette branche
@@ -64,6 +81,9 @@ la branche web ; les parcours complets bot/panel restent dans main.
 
 ## Journal et suite
 
+- 12 décembre 2026 : adaptation au serveur Wispbyte existant et ajout de la
+  commande build requise par son pipeline GitHub. .env géré par MCP sans secret
+  versionné. Premier démarrage et connexion Discord à vérifier dans les logs.
 - 12 décembre 2026 : code déplacé à la racine de la branche bot à la demande du
   propriétaire. src/, scripts/, tests/, package.json, package-lock.json et
   .env.example sont directement accessibles. Ajout du script npm test au package
