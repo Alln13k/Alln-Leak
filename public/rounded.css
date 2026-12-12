@@ -1011,6 +1011,14 @@
 }
 
 /* Encres et trames — les décors restent hors du flux de lecture. */
+#community details,#publication details {margin:16px 0;padding:20px;border-radius:22px;border:1px solid #ffffff30;background:#ffffff06}
+#community summary,#publication summary {cursor:pointer;font-size:17px;font-weight:800}
+#community label,#publication details label {display:block;margin:16px 0;color:#ddd}
+#community input[type=checkbox],#publication input[type=checkbox] {width:20px;height:20px;vertical-align:middle;accent-color:white}
+#community pre {white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid white;padding:18px;background:#111;border-radius:10px}
+#community button {margin:6px;max-width:100%}
+#community select,#publication select {color-scheme:dark;max-width:100%}
+#publication select[multiple] {height:140px}
 :root {
   --pattern-opacity: .18;
   --motion-intensity: 1;

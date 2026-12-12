@@ -1,3 +1,7 @@
+# Lot A — Publications et accueil
+
+Configuration contient les réglages, les accès, les demandes et la sauvegarde. Publications contient la diffusion avancée. Déployer avec le bot du lot A. Les tests intégrés sont dans le dépôt de développement.
+
 # ALLN LEAK
 
 ## Interface Publications — 12 décembre 2026

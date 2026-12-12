@@ -104,6 +104,8 @@ function logout() {
   generation++;
   key = "";
   state = emptyState();
+  $("community").replaceChildren();
+  field("publication", "channels")?.replaceChildren();
   clearTimeout(expiry);
   for (const id of ["publication", "command", "rule", "config-form"])
     $(id).reset();
@@ -186,13 +188,27 @@ function renderLeaks() {
     article.append(
       node(
         "p",
-        `${leak.category} · ${leak.archived ? "Archivé" : leak.visibility === "public" ? "Public" : "Membres"}`,
+        `${leak.category} · ${leak.archived ? "Archivé" : { public: "Public", staff: "Équipe", premium: "Premium" }[leak.visibility] || "Membres"}`,
         "eyebrow",
       ),
       node("h3", leak.title),
       node("p", leak.description, "resource-description"),
       tags(leak.tags),
     );
+    const stats = state.social?.stats?.[leak.id];
+    if (stats)
+      article.append(
+        node("p", stats.views + " vues · " + stats.clicks + " ouvertures"),
+      );
+    if (leak.draft || leak.scheduled)
+      article.append(
+        node(
+          "p",
+          leak.draft
+            ? "Brouillon"
+            : "Prévu le " + new Date(leak.scheduled).toLocaleString("fr-FR"),
+        ),
+      );
     const actions = node("div", undefined, "form-actions");
     actions.append(
       button("Modifier", async () => {
@@ -207,6 +223,22 @@ function renderLeaks() {
           field("publication", name).value =
             leak[name] ?? (name === "visibility" ? "members" : "");
         field("publication", "tags").value = leak.tags.join(", ");
+        const f = $("publication").elements;
+        if (f.channels) {
+          f.image.value = leak.image || "";
+          f.thumbnail.value = leak.thumbnail || "";
+          f.links.value = (leak.links || []).join("\n");
+          f.draft.checked = !!leak.draft;
+          f.confirmDuplicate.checked = false;
+          const date = new Date(leak.scheduled);
+          f.scheduled.value = leak.scheduled
+            ? new Date(+date - date.getTimezoneOffset() * 60000)
+                .toISOString()
+                .slice(0, 16)
+            : "";
+          for (const o of f.channels.options)
+            o.selected = (leak.channels || [leak.channelId]).includes(o.value);
+        }
         $("publication-heading").textContent = "Modifier la publication";
         $("publication").querySelector("button").textContent =
           "Enregistrer sur Discord";
@@ -236,6 +268,26 @@ function renderLeaks() {
         ),
       );
     article.append(actions);
+    if (state.community)
+      actions.append(
+        button(
+          leak.messageId
+            ? leak.pinned
+              ? "Désépingler"
+              : "Épingler"
+            : "Publier maintenant",
+          async () => {
+            if (!(await ui.confirm("Confirmer cette action sur Discord ?")))
+              return false;
+            await request({
+              resource: "leaks",
+              action: leak.messageId ? "pin" : "publish",
+              id: leak.id,
+            });
+            await refresh();
+          },
+        ),
+      );
     $("leaks").append(article);
   }
   if (!leaks.length)
@@ -398,7 +450,324 @@ function renderAudit() {
   if (!state.audit.length)
     $("audit").append(node("p", "Le journal est encore vide.", "empty"));
 }
+function renderCommunity() {
+  const root = $("community"),
+    c = state.community,
+    d = state.directory;
+  root.replaceChildren();
+  if (!c) return;
+  const f = $("publication").elements;
+  const select = (items, multiple = false) => {
+    const s = node("select");
+    s.multiple = multiple;
+    if (!multiple) s.add(new Option("Aucun", ""));
+    for (const item of items) {
+      const o = new Option(item.name, item.id);
+      if (item.hexColor) o.style.color = item.hexColor;
+      s.add(o);
+    }
+    return s;
+  };
+  if (!f.channels) {
+    const advanced = node("details");
+    advanced.append(node("summary", "Diffusion avancée"));
+    for (const [key, label, type] of [
+      ["channels", "Salons de diffusion · par défaut si vide", "multiple"],
+      ["image", "Image HTTPS", "url"],
+      ["thumbnail", "Miniature HTTPS", "url"],
+      ["links", "Liens supplémentaires, un par ligne", "textarea"],
+      ["scheduled", "Programmer en heure locale", "datetime-local"],
+      ["draft", "Conserver en brouillon", "checkbox"],
+      ["confirmDuplicate", "Autoriser un doublon", "checkbox"],
+    ]) {
+      const l = node("label", label),
+        el =
+          type === "multiple"
+            ? select([], true)
+            : node(type === "textarea" ? "textarea" : "input");
+      if (el.tagName === "INPUT") el.type = type;
+      el.name = key;
+      l.append(el);
+      advanced.append(l);
+    }
+    $("publication").querySelector(".form-actions").before(advanced);
+    f.visibility.add(new Option("Équipe", "staff"));
+    f.visibility.add(new Option("Premium", "premium"));
+  }
+  const selected = [...f.channels.selectedOptions].map((o) => o.value);
+  f.channels.replaceChildren(...select(d.channels, true).options);
+  for (const o of f.channels.options) o.selected = selected.includes(o.value);
+  const section = (label) => {
+    const el = node("details");
+    el.append(node("summary", label));
+    root.append(el);
+    return el;
+  };
+  const group = section("Catalogue et diffusion"),
+    welcome = section("Bienvenue, départs et boosts"),
+    requests = section("Demandes et sauvegardes");
+  if (!d.membersIntent)
+    welcome.append(
+      node("p", "Intent Membres indisponible. Vérifie le portail Discord."),
+    );
+  const inputs = {};
+  function add(parent, key, label, type) {
+    const l = node("label", label),
+      el =
+        type === "roles" || type === "channels"
+          ? select(d[type])
+          : node(type === "textarea" ? "textarea" : "input");
+    if (el.tagName === "INPUT") el.type = type;
+    if (type === "checkbox") el.checked = !!c[key];
+    else el.value = c[key] ?? (type === "number" ? 0 : "");
+    inputs[key] = el;
+    l.append(el);
+    parent.append(l);
+  }
+  const fields = (p, type, labels) =>
+    Object.entries(labels).forEach(([k, v]) => add(p, k, v, type));
+  fields(group, "checkbox", { catalogue: "Activer le catalogue" });
+  fields(group, "roles", {
+    premium: "Rôle premium",
+    staff: "Rôle équipe",
+    allowedRole: "Rôle autorisé pour les nouvelles commandes",
+  });
+  fields(group, "channels", {
+    alerts: "Signalements",
+    digest: "Sélection hebdomadaire",
+    allowedChannel: "Salon autorisé pour les nouvelles commandes",
+  });
+  fields(group, "number", {
+    cooldown: "Délai entre deux utilisations en secondes",
+  });
+  fields(welcome, "checkbox", {
+    accueil: "Activer les modèles avancés à la place du texte classique",
+    dm: "Bienvenue en message privé",
+    embed: "Utiliser un embed",
+    random: "Choix aléatoire des modèles",
+    invites: "Suivre les invitations",
+  });
+  fields(welcome, "channels", {
+    welcome: "Arrivées",
+    departure: "Départs",
+    boost: "Boosts",
+  });
+  fields(welcome, "textarea", {
+    templates: "Bienvenue · un modèle par ligne",
+    goodbye: "Texte de départ",
+    thanks: "Remerciement pour un boost",
+    fields: "Champs · nom | valeur par ligne",
+  });
+  fields(welcome, "text", {
+    title: "Titre",
+    author: "Auteur",
+    color: "Couleur #ffffff",
+    footer: "Pied de page",
+    image: "Image HTTPS",
+    thumbnail: "Miniature HTTPS",
+    button: "Libellé du bouton",
+    buttonUrl: "Lien HTTPS du bouton",
+  });
+  fields(welcome, "number", {
+    delay: "Suppression après X secondes · 0 pour conserver",
+  });
+  fields(group, "checkbox", {
+    checkLinks: "Vérifier automatiquement les liens HTTPS",
+  });
+  fields(welcome, "checkbox", { card: "Joindre une carte de bienvenue" });
+  fields(welcome, "roles", {
+    reward: "Récompense · rôle sans permission globale",
+  });
+  fields(welcome, "number", {
+    threshold: "Invitations requises · 0 pour désactiver",
+  });
+  const access = section("Accès par commande"),
+    policies = {};
+  for (const name of [
+    "publier",
+    "leak",
+    "recherche",
+    "favoris",
+    "avis",
+    "demander",
+    "suivre",
+    "collection",
+    "invitations",
+  ]) {
+    const line = node("details");
+    line.append(node("summary", "/" + name));
+    access.append(line);
+    const active = node("input");
+    active.type = "checkbox";
+    active.checked = !!c.policies?.[name];
+    const l = node("label", "Personnaliser cette commande");
+    l.append(active);
+    line.append(l);
+    const role = select(d.roles),
+      channel = select(d.channels),
+      delay = node("input");
+    delay.type = "number";
+    delay.min = "0";
+    delay.max = "86400";
+    const config = c.policies?.[name] || c;
+    role.value = config.allowedRole || "";
+    channel.value = config.allowedChannel || "";
+    delay.value = config.cooldown ?? 2;
+    for (const [text, input] of [
+      ["Rôle autorisé", role],
+      ["Salon autorisé", channel],
+      ["Délai en secondes", delay],
+    ]) {
+      const label = node("label", text);
+      label.append(input);
+      line.append(label);
+    }
+    policies[name] = () =>
+      active.checked
+        ? {
+            allowedRole: role.value,
+            allowedChannel: channel.value,
+            cooldown: Number(delay.value),
+          }
+        : undefined;
+  }
+  access.append(
+    button("Enregistrer les accès", () =>
+      post({
+        patch: {
+          policies: Object.fromEntries(
+            Object.entries(policies).map(([name, value]) => [name, value()]),
+          ),
+        },
+      }),
+    ),
+  );
+  fields(welcome, "color", { background: "Fond de la carte" });
+  inputs.background.value = c.background || "#181818";
+  const preview = node("pre");
+  welcome.append(preview);
+  const render = () => {
+    preview.textContent = [
+      "Aperçu Discord",
+      ...["author", "title", "templates", "fields", "footer", "button"].map(
+        (k) => inputs[k].value,
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n")
+      .replaceAll("{mention}", "@Alex")
+      .replaceAll("{guild}", "ALLN LEAK")
+      .replaceAll("{count}", "128")
+      .replaceAll("{user}", "Alex");
+    preview.style.borderColor = /^#[a-f0-9]{6}$/i.test(inputs.color.value)
+      ? inputs.color.value
+      : "white";
+  };
+  welcome.oninput = render;
+  render();
+  const post = async (data) => {
+    await request({ resource: "community", ...data });
+    await refresh();
+  };
+  for (const p of [group, welcome])
+    p.append(
+      button("Enregistrer", () =>
+        post({
+          patch: Object.fromEntries(
+            Object.entries(inputs)
+              .filter(([, e]) => p.contains(e))
+              .map(([k, e]) => [
+                k,
+                e.type === "checkbox"
+                  ? e.checked
+                  : e.type === "number"
+                    ? Number(e.value)
+                    : e.value,
+              ]),
+          ),
+        }),
+      ),
+    );
+  welcome.append(
+    button("Tester le modèle enregistré", () => post({ action: "test" })),
+  );
+  for (const [id, r] of Object.entries(state.social.requests)) {
+    requests.append(
+      node("p", r.title + " · " + r.votes.length + " votes · " + r.status),
+    );
+    for (const status of ["En cours", "Ajoutée", "Refusée"])
+      requests.append(
+        button(status, () => post({ action: "status", id, status })),
+      );
+  }
+  for (const ext of ["json", "csv"])
+    requests.append(
+      button("Exporter " + ext.toUpperCase(), async () => {
+        const keys = [...new Set(state.leaks.flatMap(Object.keys))];
+        const csv = (v) =>
+          '"' +
+          String(typeof v === "object" ? JSON.stringify(v) : (v ?? ""))
+            .replace(/^[=+@-]/, "'$&")
+            .replaceAll('"', '""') +
+          '"';
+        const content =
+          ext === "json"
+            ? JSON.stringify(state.leaks, null, 2)
+            : [
+                keys.join(","),
+                ...state.leaks.map((x) => keys.map((k) => csv(x[k])).join(",")),
+              ].join("\r\n");
+        const a = node("a");
+        a.href = URL.createObjectURL(new Blob([content]));
+        a.download = "catalogue." + ext;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }),
+    );
+  const upload = node("input");
+  upload.type = "file";
+  upload.accept = ".json";
+  requests.append(
+    upload,
+    button("Importer en brouillons", async () => {
+      const rows = JSON.parse(await upload.files[0].text());
+      if (
+        !Array.isArray(rows) ||
+        !(await ui.confirm("Créer " + rows.length + " brouillons ?"))
+      )
+        return false;
+      for (const {
+        title,
+        description,
+        tags,
+        category,
+        visibility,
+        url,
+        image,
+        thumbnail,
+        links,
+      } of rows)
+        await request({
+          resource: "leaks",
+          action: "create",
+          title,
+          description,
+          tags,
+          category,
+          visibility,
+          url,
+          image,
+          thumbnail,
+          links,
+          draft: true,
+          confirmDuplicate: true,
+        });
+      await refresh();
+    }),
+  );
+}
 function render() {
+  renderCommunity();
   renderLeaks();
   renderCommands();
   renderRules();
@@ -471,6 +840,20 @@ $("publication").onsubmit = (event) => {
   event.preventDefault();
   void run(async () => {
     const data = Object.fromEntries(new FormData(event.target));
+    if (state.community) {
+      data.channels = new FormData(event.target).getAll("channels");
+      data.links = data.links
+        .split("\n")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      data.scheduled = data.scheduled
+        ? new Date(data.scheduled).toISOString()
+        : null;
+      data.draft = !!data.draft;
+      data.confirmDuplicate = !!data.confirmDuplicate;
+      if (data.draft && data.scheduled)
+        throw Error("Choisis un brouillon ou une programmation.");
+    }
     data.tags = data.tags
       .split(",")
       .map((tag) => tag.trim())
