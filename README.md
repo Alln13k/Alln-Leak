@@ -7,19 +7,18 @@ Le site et le panel sont développés sur la branche `web` et hébergés sur Ver
 ## Architecture et fonctionnalités
 
 ```text
-bot/
-  src/                     commandes, événements, services et API HTTP
-  scripts/                 vérifications isolées du bot
-  tests/                   tests Node du bot
-  deploy-commands.js       enregistrement des commandes Discord
-  ecosystem.config.cjs     lancement PM2, reprise et arrêt propre
-  package.json             dépendances et scripts du bot
-  package-lock.json        versions verrouillées
-  .env.example             variables sans secrets
+
+src/                     commandes, événements, services et API HTTP
+scripts/                 vérifications isolées du bot
+tests/                   tests Node du bot
+deploy-commands.js       enregistrement des commandes Discord
+ecosystem.config.cjs     lancement PM2, reprise et arrêt propre
+package.json             dépendances et scripts du bot
+package-lock.json        versions verrouillées
+.env.example             variables sans secrets
 docs/ORACLE.md             installation Oracle Free, PM2, HTTPS, sauvegarde
 .github/workflows/ci.yml   tests et vérifications à chaque push
-package.json               raccourcis depuis la racine
-web/vercel.json            garde-fou désactivant Vercel ; aucun code du site
+vercel.json                garde-fou désactivant Vercel ; aucun code du site
 README.md                  passation de cette branche
 ```
 
@@ -36,9 +35,9 @@ de l’API ne constitue pas une preuve que le membre porte un tag.
 ```sh
 git clone --branch bot --single-branch https://github.com/Alln13k/Alln-Leak.git
 cd Alln-Leak
-npm --prefix bot ci
-cp bot/.env.example bot/.env
-# Renseigner bot/.env puis :
+npm ci
+cp .env.example .env
+# Renseigner .env puis :
 npm test
 npm run check
 npm run deploy
@@ -52,8 +51,8 @@ L’API est facultative et exige BOT_API_SECRET pour être activée. Garder son 
 sur 127.0.0.1 derrière HTTPS. Le secret doit correspondre à celui du projet Vercel.
 
 Sur Oracle Free : suivre [docs/ORACLE.md](docs/ORACLE.md). PM2 exécute
-`pm2 start bot/ecosystem.config.cjs`, puis `pm2 save` et `pm2 startup`.
-Sauvegarder `bot/data/` avant mise à jour. Le bot n’a pas été installé sur le VPS.
+`pm2 start ecosystem.config.cjs`, puis `pm2 save` et `pm2 startup`.
+Sauvegarder `data/` avant mise à jour. Le bot n’a pas été installé sur le VPS.
 
 ## Panel et synchronisation
 
@@ -65,13 +64,15 @@ la branche web ; les parcours complets bot/panel restent dans main.
 
 ## Journal et suite
 
-- 12 décembre 2026 : branche bot séparée sans modifier le comportement du bot.
-  Conservation du dossier bot/, des dépendances verrouillées et du guide Oracle.
-  Workflow autonome : installation bot, tests Node et vérifications isolées.
-  Les 10 tests et les vérifications des 27 commandes passent dans un export isolé ;
-  le workflow GitHub 48974033511 est vert. Un fichier minimal web/vercel.json
-  empêche les futurs pushs du bot de créer des déploiements Vercel.
+- 12 décembre 2026 : code déplacé à la racine de la branche bot à la demande du
+  propriétaire. src/, scripts/, tests/, package.json, package-lock.json et
+  .env.example sont directement accessibles. Ajout du script npm test au package
+  du bot ; CI, guide Oracle et commandes PM2 adaptés aux chemins racine.
+  vercel.json désactive les déploiements du bot. Les fichiers .env locaux ne sont
+  ni déplacés ni versionnés ; les secrets de Vercel restent inchangés.
+- Vérification précédente : 10 tests et 27 commandes validés. La migration des
+  chemins est vérifiée à nouveau dans un export autonome avant publication.
 - À faire : installer le bot sur Oracle, renseigner Discord et le salon cible,
-  activer les intents nécessaires, vérifier les permissions et relier BOT_API_URL.
+activer les intents nécessaires, vérifier les permissions et relier BOT_API_URL.
 - Pour les prochaines modifications, utiliser cette branche et mettre à jour ce
-  README. Ne pas fusionner web dans bot ; l’intégration utilise l’API HTTP.
+README. Ne pas fusionner web dans bot ; l’intégration utilise l’API HTTP.

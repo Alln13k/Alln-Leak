@@ -24,3 +24,6 @@ tmp/
 # Système
 .DS_Store
 Thumbs.db
+
+# Branch-root output
+dist/
