@@ -1,5 +1,22 @@
 # Preuves de livraison — 12 décembre 2026
 
+## Branches bot et web
+
+Production Branch Vercel : web ; Root Directory : web. Commit de code vérifié
+04bd6659f8c2d495b3e5a6d77ba2f21f0cf0da62, déploiement READY
+alln-leak-panel-cmzfsd71z-mrfayzlis-projects.vercel.app. Vérification du domaine
+stable à 13 h 28 (Paris) : 18 contrôles réussis, aucune erreur JavaScript.
+Les captures live montrent la typographie Manrope et le verre arrondi.
+Les réponses API 503 sont attendues sans BOT_API_URL et sans bot Oracle installé.
+
+Les exports autonomes passent : bot 10 tests + vérification des 27 commandes ;
+web 1 test de proxy + build. Les CI des points de séparation sont vertes :
+[bot](https://github.com/Alln13k/Alln-Leak/actions/runs/48974033511),
+[web](https://github.com/Alln13k/Alln-Leak/actions/runs/48974032778).
+Le premier aperçu bot a échoué avant ajout du garde-fou Vercel ; les commits
+suivants désactivent ses déploiements, sans embarquer de site sur la branche bot.
+main reste une sauvegarde et conserve les tests d’intégration croisés.
+
 ## Passe arrondie, grasse et liquid glass
 
 Les quatre scénarios Chromium passent avec Manrope chargée, titres ≥750, panneaux
