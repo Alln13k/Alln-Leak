@@ -1,5 +1,19 @@
 # Preuves de livraison — 12 décembre 2026
 
+## Passe monochrome et typographie
+
+Code UI : `b3198b2b80ec2855d12a4ecdf4f3c7e7e35492eb`, production Vercel READY
+`dpl_35oRt1G9r4j6x1UrJBxTbUog58Kc`. La [CI dédiée](https://github.com/Alln13k/Alln-Leak/actions/runs/48972057917)
+est réussie. Quatre parcours Chromium passent, dont typo réellement chargée,
+palette monochrome, noms accessibles et intégralité du parcours CRUD existant.
+Le rapport live actualisé valide 16 contrôles et aucune erreur JavaScript.
+Les captures de production desktop/mobile ont été inspectées. Aucun code du bot
+ni handler API n’a été modifié dans cette passe ; seules leur distribution locale
+et les vérifications d’assets ont été adaptées aux nouvelles polices.
+
+Les preuves de la livraison initiale ci-dessous restent historiques ; le rapport
+live et le guide DESIGN.md décrivent désormais Signal & Bruit.
+
 ## Code et vérifications locales
 
 | Exigence | Preuve actuelle |

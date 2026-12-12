@@ -6,7 +6,8 @@ Nouvelle passe visuelle : palette noir/blanc, grille et typographie Syne (titres
 Inter (lecture), IBM Plex Mono (labels/index/boutons). Les contrats métier restent
 inchangés. Le fichier glass.css garde son URL pour compatibilité mais reçoit le
 nouveau design plat. Décodage et glitch limités aux textes d’interface, avec texte
-accessible préservé et mouvement réduit respecté. Validation et captures en cours.
+accessible préservé et mouvement réduit respecté. Les quatre tests navigateur et
+le build passent ; la version b3198b2 est déployée en production sur Vercel.
 
 Les polices sont auto-hébergées avec leurs licences. Le style plat remplace les
 aurores colorées et les panneaux floutés ; les URLs/classes existantes sont conservées.
@@ -26,6 +27,12 @@ Résultat de la passe : quatre scénarios Chromium réussis, captures desktop/mo
 inspectées. Les formulaires, commandes, rôles, configuration et confirmations
 conservent leurs parcours. Le fond typographique se désactive avec
 --background-mark-opacity:0 ; --glitch-intensity:0 coupe les glitches.
+
+Production vérifiée pour b3198b2 : 16 contrôles HTTP/Chromium réussis, trois polices
+chargées, aucune erreur JavaScript. CI :
+https://github.com/Alln13k/Alln-Leak/actions/runs/48972057917.
+Le rapport live et les captures de production ont été actualisés. Le raccordement
+au VPS reste inchangé et à réaliser suivant le guide Oracle.
 
 Le .vercelignore racine exclut explicitement bot/, tests, données et .env des
 envois CLI. Déployer depuis la racine avec --project alln-leak-panel ; depuis
@@ -50,7 +57,7 @@ installation sur le VPS sera réalisée ensuite par l’administrateur.
 
 ## État de livraison
 
-Production Vercel prête pour le commit `ac4d752` :
+Production Vercel prête pour la refonte monochrome `b3198b2` :
 https://alln-leak-panel.vercel.app — panel :
 https://alln-leak-panel.vercel.app/admin.html. Les routes et assets sont soumis à
 la vérification HTTP/Chromium par `scripts/verify-live.mjs` ; rapport dans

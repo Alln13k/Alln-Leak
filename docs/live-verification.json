@@ -1,6 +1,6 @@
 {
   "origin": "https://alln-leak-panel.vercel.app",
-  "at": "2026-12-12T11:45:53.108Z",
+  "at": "2026-12-12T12:05:37.969Z",
   "checks": [
     {
       "path": "/",
@@ -38,6 +38,13 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     },
     {
+      "path": "/signal.js",
+      "status": 200,
+      "ok": true,
+      "contentType": "application/javascript; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
       "path": "/app.js",
       "status": 200,
       "ok": true,
@@ -52,7 +59,14 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     },
     {
-      "path": "/fonts/space-grotesk.woff2",
+      "path": "/fonts/syne.woff2",
+      "status": 200,
+      "ok": true,
+      "contentType": "font/woff2",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/fonts/ibm-plex-mono.woff2",
       "status": 200,
       "ok": true,
       "contentType": "font/woff2",
