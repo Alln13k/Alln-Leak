@@ -21,11 +21,11 @@ sudo apt install -y nodejs
 node --version
 git clone --branch bot --single-branch https://github.com/Alln13k/Alln-Leak.git "$HOME/alln-leak"
 cd "$HOME/alln-leak"
-npm --prefix bot ci
+npm ci
 sudo npm install -g pm2
-cp bot/.env.example bot/.env
-chmod 600 bot/.env
-nano bot/.env
+cp .env.example .env
+chmod 600 .env
+nano .env
 ```
 
 Renseigner DISCORD_TOKEN, CLIENT_ID, GUILD_ID et LEAK_CHANNEL_ID. Recopier
@@ -42,7 +42,7 @@ embeds, modérer/kick/ban si activés. Le rôle du bot doit être au-dessus des 
 ```bash
 cd "$HOME/alln-leak"
 npm run deploy
-pm2 start bot/ecosystem.config.cjs
+pm2 start ecosystem.config.cjs
 pm2 save
 pm2 startup
 ```
@@ -81,7 +81,7 @@ curl -i https://api.votre-domaine.fr/api/state
 ```
 
 La réponse attendue sans token est **401**. Ajouter ensuite BOT_API_URL sur Vercel
-(voir [VERCEL.md](VERCEL.md)), puis redéployer la production. Ouvrir `/admin.html`
+(voir le guide docs/VERCEL.md sur la branche web), puis redéployer la production. Ouvrir `/admin.html`
 avec PANEL_ADMIN_KEY conservée dans `web/.env.local` sur le poste de développement.
 Vérifier sur un salon et rôle de test : publication, édition, archive, suppression,
 attribution/retrait de rôle, puis catalogue d’une publication explicitement publique.
@@ -91,9 +91,9 @@ attribution/retrait de rôle, puis catalogue d’une publication explicitement p
 ```bash
 cd "$HOME/alln-leak"
 pm2 stop alln-leak
-tar -czf "$HOME/alln-leak-data-$(date +%Y%m%d-%H%M%S).tar.gz" bot/data
-git pull --ff-only origin main
-npm --prefix bot ci
+tar -czf "$HOME/alln-leak-data-$(date +%Y%m%d-%H%M%S).tar.gz" data
+git pull --ff-only origin bot
+npm ci
 npm run deploy
 pm2 start alln-leak
 pm2 save

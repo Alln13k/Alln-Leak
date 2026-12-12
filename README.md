@@ -1,5 +1,31 @@
 # ALLN LEAK
 
+## Correction : code à la racine des branches dédiées
+
+La demande suivante remonte le contenu de bot/ à la racine de `bot`, et web/
+à la racine de `web`. Chaque branche conserve son historique et un README adapté.
+Sur bot : src/, scripts/, tests/, package.json, .env.example et ecosystem.config.cjs.
+Sur web : public/, api/, lib/, tests/, package.json, build.mjs et vercel.json.
+Vercel doit désormais utiliser Production Branch `web` et Root Directory vide
+(racine du dépôt). Build `npm run build`, sortie `dist`, Node 22.x.
+Les sections suivantes conservent la chronologie de la séparation initiale.
+`scripts/flatten-branches.mjs` réalise la migration avec un index Git temporaire,
+sans déplacer les secrets locaux ni toucher au checkout main. Il refuse de
+réexécuter la migration sur une branche déjà à la racine. Les README et les CI
+sont adaptés dans le même commit que les déplacements. Le guide Oracle utilise
+maintenant `npm ci`, `.env` et `pm2 start ecosystem.config.cjs` depuis la racine bot.
+Les tests et le build de chaque export seront exécutés avant publication.
+
+Migration publiée : bot `3385e94`, web `2fdb9aa`. Exports sans dossier enveloppe
+vérifiés : 10 tests bot, 27 commandes et contrôles isolés valides ; test du proxy
+web et build réussis. Vercel confirme rootDirectory=null (racine), production web.
+Le vercel.json racine de main désactive les déploiements de la sauvegarde, car son
+ancien agencement monorepo ne correspond plus aux réglages de production.
+Production READY : alln-leak-panel-a08goxjuq-mrfayzlis-projects.vercel.app,
+code web 2fdb9aa. Domaine stable contrôlé à 13 h 45 (Paris) : 18 contrôles
+réussis, aucune erreur JavaScript. Rapport et captures live actualisés.
+Les API 503 restent attendues jusqu’au raccordement du bot Oracle.
+
 ## Branches de travail séparées
 
 À la demande du propriétaire, `bot` et `web` deviennent les branches dédiées.

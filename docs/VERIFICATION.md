@@ -1,5 +1,17 @@
 # Preuves de livraison — 12 décembre 2026
 
+## Code à la racine des branches
+
+Migration sans réécriture d’historique : bot 3385e940de087db5dfeb4523a06e1066e8b20dbb,
+web 2fdb9aaab042f179196bdf6238e79b5550fc563d. Les applications sont à la racine,
+avec README, package.json, CI et guides adaptés. Exports isolés validés :
+10 tests bot et vérifications des 27 commandes ; 1 test de proxy web et build.
+Vercel confirme rootDirectory=null, productionBranch=web. Déploiement READY :
+alln-leak-panel-a08goxjuq-mrfayzlis-projects.vercel.app. Domaine stable vérifié
+à 13 h 45 (Paris) : 18 contrôles réussis, aucune erreur JavaScript. Les secrets
+existants sont conservés ; les 503 restent attendus sans bot Oracle raccordé.
+Les sections suivantes décrivent les états antérieurs à cette migration.
+
 ## Branches bot et web
 
 Production Branch Vercel : web ; Root Directory : web. Commit de code vérifié
