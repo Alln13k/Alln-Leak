@@ -43,7 +43,18 @@ aucune promesse de FPS identique sur tous les matériels n’est déduite des te
 
 ## État distant
 
-Le premier bloc `ee205eb` a été poussé sur main. Le projet Vercel est lié au dépôt
-et les deux secrets de production sont présents. Les références du commit final,
-du déploiement et des contrôles HTTP sont enregistrées à la fin de la livraison.
-BOT_API_URL reste volontairement à renseigner après installation du VPS.
+Code poussé : `ac4d752e52eb077784ed325166e9e06235a0544f`, après le bloc `ee205eb`.
+La CI Linux est [réussie](https://github.com/Alln13k/Alln-Leak/actions/runs/48970188974),
+y compris npm ci, tests bot, six checks, build web et trois tests Chromium.
+
+Déploiement : `dpl_14qQjdGAmLdpQVLnzUjD5g6HZ3ey`, production READY, source Git
+main/ac4d752 ; deux fonctions Node seulement : api/catalog et api/control.
+Alias : https://alln-leak-panel.vercel.app. Les deux secrets sont présents en
+production, type Secret/Hidden ; BOT_API_URL attend l’installation Oracle.
+
+Le [rapport live](live-verification.json) valide 14 contrôles HTTP/navigateur :
+pages et huit assets HTML/CSS/JS/polices accessibles, CSP présente, fontes chargées,
+sidebar positionnée, largeur mobile correcte, aucune erreur JavaScript et erreurs
+API 503 maîtrisées. Ces 503 prouvent l’état de raccordement manquant ; ils ne sont
+pas présentés comme une connexion réussie à Discord. Les captures live sont
+inspectées et conservées dans screenshots/.

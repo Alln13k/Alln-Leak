@@ -4,6 +4,9 @@ Le panel est sur Vercel ; ces étapes installent uniquement le bot et son API su
 votre VPS. Aucune installation distante n’a été exécutée pendant le développement.
 Utiliser le compte SSH de l’image, généralement `ubuntu`, et un domaine contrôlé.
 
+Panel en ligne : https://alln-leak-panel.vercel.app/admin.html.
+Référence de la distribution Node : https://github.com/nodesource/distributions.
+
 ## Installation
 
 Node 22 est la référence. Si cette version est déjà présente, passer les étapes

@@ -1,5 +1,8 @@
 # Alln-Leak
 
+> Archive historique. L’état normatif et les instructions à jour sont dans le
+> README.md racine et les guides ORACLE.md, VERCEL.md, DESIGN.md et VERIFICATION.md.
+
 ## Exécution complète — objectif actif
 
 Configuration étendue : activation auto-modération et sécurité, exemptions de rôles,

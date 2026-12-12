@@ -1,0 +1,95 @@
+{
+  "origin": "https://alln-leak-panel.vercel.app",
+  "at": "2026-12-12T11:45:53.108Z",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "ok": true,
+      "contentType": "text/html; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/admin.html",
+      "status": 200,
+      "ok": true,
+      "contentType": "text/html; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/style.css",
+      "status": 200,
+      "ok": true,
+      "contentType": "text/css; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/glass.css",
+      "status": 200,
+      "ok": true,
+      "contentType": "text/css; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/effects.js",
+      "status": 200,
+      "ok": true,
+      "contentType": "application/javascript; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/app.js",
+      "status": 200,
+      "ok": true,
+      "contentType": "application/javascript; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/fonts/inter.woff2",
+      "status": 200,
+      "ok": true,
+      "contentType": "font/woff2",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/fonts/space-grotesk.woff2",
+      "status": 200,
+      "ok": true,
+      "contentType": "font/woff2",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/api/catalog",
+      "status": 503,
+      "ok": true,
+      "contentType": "application/json; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/api/control",
+      "status": 503,
+      "ok": true,
+      "contentType": "application/json; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "browser/fonts",
+      "ok": true
+    },
+    {
+      "path": "browser/sidebar",
+      "ok": true
+    },
+    {
+      "path": "browser/mobile-width",
+      "ok": true
+    },
+    {
+      "path": "browser/catalog-offline-message",
+      "ok": true
+    }
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "note": "API 503 attendue : BOT_API_URL sera configuré après installation du VPS, conformément au périmètre demandé."
+}

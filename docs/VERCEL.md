@@ -41,7 +41,7 @@ Les variables de preview sont distinctes et ne sont pas provisionnées ici.
 Le push sur main déclenche le build Git avec la racine `web`. Pour observer :
 
 ```sh
-npx --yes vercel list --project alln-leak-panel --scope mrfayzlis-projects
+npx --yes vercel list alln-leak-panel --scope mrfayzlis-projects
 npx --yes vercel inspect URL_DU_DEPLOIEMENT --scope mrfayzlis-projects
 ```
 

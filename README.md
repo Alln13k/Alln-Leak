@@ -23,8 +23,16 @@ installation sur le VPS sera réalisée ensuite par l’administrateur.
 
 ## État de livraison
 
-- Dépôt : https://github.com/Alln13k/Alln-Leak, branche `main` ; premier bloc poussé
-  au commit `ee205eb`. Les évolutions suivantes sont en cours de validation.
+Production Vercel prête pour le commit `ac4d752` :
+https://alln-leak-panel.vercel.app — panel :
+https://alln-leak-panel.vercel.app/admin.html. Les routes et assets sont soumis à
+la vérification HTTP/Chromium par `scripts/verify-live.mjs` ; rapport dans
+docs/live-verification.json, captures live dans docs/screenshots/. Contrôles HTTP
+et Chromium réussis : pages/assets 200, polices chargées, aucune erreur JavaScript,
+réponses API 503 maîtrisées en attendant le VPS. La CI GitHub Linux est verte.
+
+- Dépôt : https://github.com/Alln13k/Alln-Leak, branche `main` ; code livré au
+  commit `ac4d752` après le bloc initial `ee205eb`. Les preuves sont versionnées.
 - Vercel : projet `alln-leak-panel`, équipe `mrfayzlis-projects`, lié au dépôt,
   root `web`, framework Other, build `npm run build`, sortie `dist`, Node 22.x.
 - Secrets BOT_API_SECRET et PANEL_ADMIN_KEY générés/conservés localement dans les
@@ -177,14 +185,22 @@ relance les sorties et discord.js gère la reconnexion Gateway.
 Exposer l’API privée via un reverse proxy HTTPS (Caddy :
 `api.votre-domaine.fr { reverse_proxy 127.0.0.1:3001 }`). Ouvrir 80/443 dans
 l’ingress Oracle et le pare-feu, garder 3001 fermé publiquement. Configurer ensuite
-BOT_API_URL dans Vercel et redéployer le panel. Les instructions détaillées Oracle
-et les commandes Vercel sont complétées pendant la livraison.
+BOT_API_URL dans Vercel et redéployer le panel. Les instructions détaillées sont
+dans [ORACLE.md](docs/ORACLE.md) et [VERCEL.md](docs/VERCEL.md).
 
 Vercel : root `web`, framework Other, build `npm run build`, sortie `dist`, Node
 22.x. Le projet est déjà lié à GitHub/main ; aucun daemon du bot n’est envoyé dans
 ce déploiement. Les réglages de build proviennent de web/vercel.json.
 
 ## Changelog de la passe
+
+- Code et refonte poussés ; production Vercel READY pour ac4d752, deux fonctions
+  web uniquement. Rapport live : 14 contrôles réussis, aucune erreur JavaScript.
+- CI GitHub réussie : https://github.com/Alln13k/Alln-Leak/actions/runs/48970188974.
+- Captures de production ajoutées ; aucune installation du bot sur le VPS.
+- Prochaine étape d’exploitation : suivre ORACLE.md et renseigner BOT_API_URL,
+  puis vérifier les actions avec un vrai salon/rôle de test. Cette étape est
+  explicitement différée à l’installation Oracle demandée par l’administrateur.
 
 Intégration finale du bot : les clés sécurité/automod ajoutées sont exposées dans
 le registre Discord et le panel ; les listes de rôles sont éditables en JSON.
