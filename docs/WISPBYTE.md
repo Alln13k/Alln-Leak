@@ -29,8 +29,8 @@ Ne pas répéter les démarrages si le nœud partagé est limité par Discord.
 
 Configurer les variables via les setters .env du MCP, sans afficher leurs valeurs :
 DISCORD_TOKEN, CLIENT_ID, GUILD_ID, BOT_API_SECRET, NODE_ENV=production,
-BOT_API_HOST=127.0.0.1, BOT_API_PORT=3001. LEAK_CHANNEL_ID reste à renseigner avec
-le salon de publications retenu. BOT_DATA_DIR peut rester absent : data/ est local.
+BOT_API_HOST=127.0.0.1, BOT_API_PORT=3001. LEAK_CHANNEL_ID est configuré pour le
+salon 📦・leak (1574921780727128214). BOT_DATA_DIR peut rester absent : data/ est local.
 Ne pas copier un chemin Windows ou Oracle dans le conteneur Linux.
 
 Les intents membres, présences et contenu des messages doivent être activés dans
@@ -58,3 +58,15 @@ Inspection du serveur, de la liaison GitHub et de la file d’attente. Ajout du 
 manquant et de cette passation. Serveur initialement vide et offline ; aucun bot
 connecté ne doit être annoncé avant confirmation par la console. Les réglages de
 startup ne sont pas exposés par les permissions MCP actuelles (console, fichiers).
+Le token a été vérifié auprès de Discord : identité Alln UTILS et CLIENT_ID
+cohérents. Les 27 commandes ont été enregistrées sur le serveur configuré.
+Les 8 variables distantes sont configurées ; les valeurs sensibles restent
+masquées. Code bot publié : 3246698, build local validant 81 fichiers.
+Le déploiement est initialement retenu jusqu’à 14 h 13 min 48 s (Paris) par la
+limite horaire Wispbyte ; attendre sa récupération avant le premier démarrage.
+La CI du commit 3246698 est verte (run 48978075581). Discord confirme que les
+intents membres, présences et contenu des messages sont déjà autorisés.
+À 14 h 14 (Paris), le pull GitHub est terminé : fichiers à la racine confirmés par
+le MCP, .env et ses 8 variables conservés. Le serveur reste offline, le déploiement
+waiting ; npm ci et npm run build attendent le premier Start manuel. live_commit
+est nul : la connexion du processus Wispbyte à Discord n’est pas encore vérifiée.
