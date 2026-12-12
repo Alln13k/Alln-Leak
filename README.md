@@ -1,5 +1,42 @@
 # ALLN LEAK
 
+## Branches de travail séparées
+
+À la demande du propriétaire, `bot` et `web` deviennent les branches dédiées.
+`main` conserve le monorepo et ses tests d’intégration comme sauvegarde.
+Les dossiers conservent leurs noms : `bot/` sur la branche bot, `web/` sur web.
+Chaque branche reçoit un README autonome et un workflow de vérification adapté.
+Vercel doit utiliser la branche de production `web` et Root Directory `web`.
+Les secrets locaux ne sont ni copiés ni ajoutés aux commits.
+
+`scripts/split-branches.mjs` construit les deux branches depuis un commit propre,
+sans modifier le checkout ni écraser une branche existante. Les modèles de
+passation se trouvent dans `docs/branches/`. Ne pas relancer ce découpage pour
+synchroniser des branches ayant ensuite évolué séparément : travailler directement
+sur la branche concernée. Les tests croisés bot/panel restent dans main.
+Le nettoyage du découpage vérifie le chemin absolu de son répertoire temporaire.
+
+## Ajustement visuel — verre arrondi et texte gras
+
+Nouvelle demande : panneaux liquid glass arrondis, typographie plus grasse et
+effets 3D. Une couche rounded.css conserve la structure existante, la palette
+sombre et les contrats métier. Manrope auto-hébergée remplace la typo de lecture
+et des titres pour des formes plus douces ; les métadonnées gardent leur police.
+Le décodage/glitch est désactivé au profit de transitions fluides. Les quatre
+parcours Chromium passent et les captures desktop/mobile sont inspectées.
+
+`web/public/rounded.css` ajoute des rayons 24–30 px, flou d’arrière-plan, reflets
+et ombres superposées. Les cartes et l’aperçu utilisent le suivi 3D existant ;
+l’aperçu flotte doucement au repos. Les formulaires cessent de tourner pendant
+la saisie. Le mobile réduit les effets et prefers-reduced-motion les désactive.
+
+Les contrôles navigateur suivent Manrope chargée, titres ≥750, coins arrondis,
+backdrop-filter et véritable réponse du tilt au pointeur. Le mouvement réduit
+doit ramener l’aperçu à une transformation nulle.
+
+Le survol de test suit la position de l’aperçu animé après le défilement ;
+le contrôle exige ensuite un angle réel non nul et son annulation en mode réduit.
+
 ## Direction artistique — Signal & Bruit
 
 Nouvelle passe visuelle : palette noir/blanc, grille et typographie Syne (titres),
@@ -45,7 +82,7 @@ Guides de déploiement : [Oracle Free et PM2](docs/ORACLE.md),
 [Vercel et variables serveur](docs/VERCEL.md). La passe visuelle conserve les
 contrats métier ; l’intensité zéro est acceptée pour désactiver tilt/magnétisme.
 
-Design et réglage des effets : [Signal & Bruit](docs/DESIGN.md).
+Design et réglage des effets : [Liquid glass arrondi](docs/DESIGN.md).
 
 Preuves et limites des contrôles : [Vérification](docs/VERIFICATION.md).
 Captures : [desktop](docs/screenshots/panel-desktop.png),
@@ -112,6 +149,7 @@ web/
   public/app.js              Formulaires et interactions d’administration
   public/style.css           Styles responsive partagés
   public/glass.css           Identité monochrome (URL conservée) et tokens
+  public/rounded.css         Verre arrondi, typo grasse et animations 3D
   public/effects.js          Animations, confirmations et accessibilité
   public/signal.js           Décodage accessible, glitch rare, réticule et horloge
   public/fonts/              Polices WOFF2 locales et licences

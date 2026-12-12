@@ -1,5 +1,13 @@
 # Preuves de livraison — 12 décembre 2026
 
+## Passe arrondie, grasse et liquid glass
+
+Les quatre scénarios Chromium passent avec Manrope chargée, titres ≥750, panneaux
+de rayon 28 px et backdrop-filter actif. Le test exige une réponse réelle du tilt
+au pointeur, puis une transformation nulle en mouvement réduit. Les captures
+desktop/mobile de la passe sont inspectées et remplacent les précédentes.
+Le bot et les handlers API restent inchangés.
+
 ## Passe monochrome et typographie
 
 Code UI : `b3198b2b80ec2855d12a4ecdf4f3c7e7e35492eb`, production Vercel READY

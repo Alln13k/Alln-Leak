@@ -9,6 +9,7 @@ for (const name of [
   "catalog.js",
   "style.css",
   "glass.css",
+  "rounded.css",
   "effects.js",
   "signal.js",
 ])

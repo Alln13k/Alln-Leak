@@ -1,5 +1,26 @@
 # Signal & Bruit — ALLN LEAK
 
+## Direction actuelle : liquid glass arrondi et gras
+
+À la demande suivante, `web/public/rounded.css` est chargé après les styles
+existants. Il conserve les IDs et contrats, tout en réintroduisant le verre,
+les arrondis et les effets 3D. Le reste de ce document décrit la passe monochrome
+précédente et sert d’historique.
+
+- Manrope variable auto-hébergée : titres 750–800, corps 500–600, boutons gras.
+  Les métadonnées conservent IBM Plex Mono. Licence dans public/fonts/.
+- Panneaux 24–30 px, champs 15 px, boutons 13 px et tags en pills.
+- Surfaces translucides, backdrop-filter, reflet blanc et ombres superposées.
+- Tilt piloté par le pointeur sur cartes/aperçu ; le formulaire s’immobilise en
+  focus. Flottement doux de l’aperçu, fond en volumes gris animés, sans WebGL.
+- Curseur normal, décodage et glitch désactivés pour une ambiance plus fluide.
+- Mobile : blur réduit, dock arrondi ; prefers-reduced-motion coupe mouvement/3D.
+
+Tokens à régler dans rounded.css : `--panel-radius`, `--field-radius`,
+`--glass-blur`, `--glass-opacity`, `--tilt-max`, `--float-distance`,
+`--spotlight-opacity`. Mettre tilt-max et float-distance à 0 pour supprimer les
+déplacements. Le fond opaque prend le relais sans support du backdrop-filter.
+
 Direction du panel : monochrome, grille suisse, surfaces planes et typographie
 contrastée. Les routes, formulaires, IDs et contrats métier sont conservés.
 

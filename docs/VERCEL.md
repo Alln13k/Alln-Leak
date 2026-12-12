@@ -1,7 +1,7 @@
 # Site et panel sur Vercel
 
 Projet `alln-leak-panel`, équipe `mrfayzlis-projects`, dépôt connecté
-https://github.com/Alln13k/Alln-Leak, branche production `main`.
+https://github.com/Alln13k/Alln-Leak, branche production `web` après séparation.
 
 | Réglage | Valeur |
 |---|---|
@@ -38,7 +38,7 @@ Ne pas remplacer les valeurs existantes sans rotation coordonnée avec le VPS.
 Ne pas utiliser --value pour mettre un secret dans l’historique de commandes.
 Les variables de preview sont distinctes et ne sont pas provisionnées ici.
 
-Le push sur main déclenche le build Git avec la racine `web`. Pour observer :
+Le push sur web déclenche le build Git avec la racine `web`. Pour observer :
 
 ```sh
 npx --yes vercel list alln-leak-panel --scope mrfayzlis-projects

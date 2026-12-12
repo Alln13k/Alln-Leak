@@ -1,43 +1,72 @@
 import { test, expect } from "@playwright/test";
 const key = "fixture-panel-key-".repeat(5);
 
-test("monochrome typography stays readable and keeps accessible names", async ({
+test("rounded bold glass stays readable and keeps accessible names", async ({
   page,
 }) => {
   await page.goto("/admin.html");
   await page.evaluate(() => document.fonts.ready);
-  const type = await page
-    .locator("#login-section h1")
-    .evaluate((element) => ({
-      font: getComputedStyle(element).fontFamily,
-      color: getComputedStyle(element).color,
-    }));
-  expect(type.font).toContain("Syne");
+  const type = await page.locator("#login-section h1").evaluate((element) => ({
+    font: getComputedStyle(element).fontFamily,
+    color: getComputedStyle(element).color,
+    weight: getComputedStyle(element).fontWeight,
+  }));
+  expect(type.font).toContain("Manrope");
+  expect(Number(type.weight)).toBeGreaterThanOrEqual(750);
   expect(type.color).toBe("rgb(237, 237, 237)");
   expect(
     await page
       .locator(".field-caption")
       .first()
       .evaluate((element) => getComputedStyle(element).fontFamily),
-  ).toContain("IBM Plex Mono");
+  ).toContain("Manrope");
   expect(
     await page
       .locator(".editor")
       .first()
       .evaluate((element) => getComputedStyle(element).backdropFilter),
-  ).toBe("none");
+  ).toContain("blur(");
+  expect(
+    await page
+      .locator(".editor")
+      .first()
+      .evaluate((element) => getComputedStyle(element).borderRadius),
+  ).toBe("28px");
   expect(
     await page.evaluate(() =>
       [...document.fonts]
-        .filter((font) => ["Syne", "IBM Plex Mono"].includes(font.family))
+        .filter((font) => ["Manrope"].includes(font.family))
         .every((font) => font.status === "loaded"),
     ),
   ).toBe(true);
   const button = page.getByRole("button", { name: /Ouvrir le panel/ });
   await button.hover();
   await expect(button).toHaveAccessibleName(/Ouvrir le panel/);
+  await page.locator("#key").fill(key);
+  await button.click();
+  await expect(page.locator("#admin-content")).toBeVisible();
+  // Follow the floating preview with real pointer input after any layout scroll.
+  const preview = page.locator(".discord-preview");
+  await preview.evaluate((element) =>
+    element.scrollIntoView({ block: "center" }),
+  );
+  await expect
+    .poll(async () => {
+      const box = await preview.boundingBox();
+      await page.mouse.move(box.x + 40, box.y + 40);
+      return preview.evaluate(
+        (element) =>
+          Math.abs(parseFloat(element.style.getPropertyValue("--tilt-x"))) || 0,
+      );
+    })
+    .toBeGreaterThan(0.1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".decode-overlay")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      preview.evaluate((element) => getComputedStyle(element).transform),
+    )
+    .toBe("none");
 });
 
 test("complete panel flow persists changes and publishes only public resources", async ({

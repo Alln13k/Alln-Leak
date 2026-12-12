@@ -12,6 +12,7 @@ const assets = {
   "/admin.html": "admin.html",
   "/style.css": "style.css",
   "/glass.css": "glass.css",
+  "/rounded.css": "rounded.css",
   "/effects.js": "effects.js",
   "/signal.js": "signal.js",
   "/app.js": "app.js",
@@ -19,6 +20,7 @@ const assets = {
   "/fonts/inter.woff2": "fonts/inter.woff2",
   "/fonts/space-grotesk.woff2": "fonts/space-grotesk.woff2",
   "/fonts/syne.woff2": "fonts/syne.woff2",
+  "/fonts/manrope.woff2": "fonts/manrope.woff2",
   "/fonts/ibm-plex-mono.woff2": "fonts/ibm-plex-mono.woff2",
 };
 export function createWebServer() {

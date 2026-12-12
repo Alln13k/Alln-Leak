@@ -13,11 +13,13 @@ for (const path of [
   "/admin.html",
   "/style.css",
   "/glass.css",
+  "/rounded.css",
   "/effects.js",
   "/signal.js",
   "/app.js",
   "/fonts/inter.woff2",
   "/fonts/syne.woff2",
+  "/fonts/manrope.woff2",
   "/fonts/ibm-plex-mono.woff2",
   "/api/catalog",
   "/api/control",
@@ -49,7 +51,7 @@ try {
   });
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() =>
-    ["Syne", "Inter", "IBM Plex Mono"].every((name) =>
+    ["Manrope", "IBM Plex Mono"].every((name) =>
       [...document.fonts].some(
         (font) => font.family === name && font.status === "loaded",
       ),
@@ -57,7 +59,7 @@ try {
   );
   checks.push({ path: "browser/fonts", ok: fonts });
   const sidebar = await page.locator(".sidebar").boundingBox();
-  checks.push({ path: "browser/sidebar", ok: Math.abs(sidebar.y) < 2 });
+  checks.push({ path: "browser/sidebar", ok: Math.abs(sidebar.y - 16) < 2 });
   await page.screenshot({ path: "docs/screenshots/live-login-desktop.png" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "docs/screenshots/live-login-mobile.png" });

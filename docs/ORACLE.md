@@ -19,7 +19,7 @@ curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource-setup.sh
 sudo -E bash /tmp/nodesource-setup.sh
 sudo apt install -y nodejs
 node --version
-git clone https://github.com/Alln13k/Alln-Leak.git "$HOME/alln-leak"
+git clone --branch bot --single-branch https://github.com/Alln13k/Alln-Leak.git "$HOME/alln-leak"
 cd "$HOME/alln-leak"
 npm --prefix bot ci
 sudo npm install -g pm2
