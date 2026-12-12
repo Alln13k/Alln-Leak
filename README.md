@@ -1,4 +1,9 @@
-# ALLN LEAK — site et panel
+# ALLN LEAK
+
+## Interface Publications — 12 décembre 2026
+
+Bandeau topographique, trames monochromes et formulaire responsive. Motifs dans public/rounded.css et tracé dans public/signal.js. Préférence de mouvement réduit prise en charge. Build et quatre tests Playwright validés en local. Les autres pages restent à décliner.
+ — site et panel
 
 Branche `web` du dépôt [Alln13k/Alln-Leak](https://github.com/Alln13k/Alln-Leak).
 Le bot permanent est développé sur la branche `bot` et destiné au VPS Oracle.

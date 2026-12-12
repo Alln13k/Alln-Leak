@@ -303,3 +303,69 @@
   reduced.addEventListener("change", pause);
   schedule();
 })();
+
+// Plaque monochrome calculée une seule fois. La caméra bouge en CSS.
+(() => {
+  const fade = t => t ** 3 * (t * (6 * t - 15) + 10);
+  const mix = (a, b, t) => a + (b - a) * t;
+  function perlin(x, y) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const u = x - i, v = y - j;
+    function dot(dx, dy) {
+      const angle = Math.sin((i + dx) * 127.1 + (j + dy) * 311.7) * 43758;
+      return Math.cos(angle) * (u - dx) + Math.sin(angle) * (v - dy);
+    }
+    return mix(mix(dot(0,0), dot(1,0), fade(u)),
+      mix(dot(0,1), dot(1,1), fade(u)), fade(v));
+  }
+  function draw(canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const { width, height } = canvas;
+    const pattern = canvas.dataset.pattern;
+    ctx.fillStyle = ctx.strokeStyle = "white";
+    if (pattern === "terrain") {
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 78; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 3) {
+          const t = x / width, z = k / 78;
+          const ridge = (c, w) => Math.exp(-(((t - c) / w) ** 2));
+          const y = 310 + 350*z - 245*ridge(.62+.29*z,.14)
+            - 175*ridge(.98-.15*z,.11) - 125*ridge(.28-.24*z,.14)
+            + 83*perlin(t*5, z*2) + 24*perlin(t*15, z*3);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      return;
+    }
+    const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    const step = pattern === "halftone" ? 14 : 3;
+    for (let x = 0; x < width; x += step) {
+      for (let y = 0; y < height; y += step) {
+        if (pattern === "halftone") {
+          ctx.beginPath();
+          ctx.arc(x,y,6*x/width,0,Math.PI*2);
+          ctx.fill();
+        } else if (pattern === "noise" ? Math.random() < .18 :
+          bayer[(x/step)%4 + 4*((y/step)%4)] < 16*x/width) {
+          ctx.fillRect(x,y,2,2);
+        }
+      }
+    }
+  }
+  document.querySelectorAll("canvas[data-pattern]").forEach(draw);
+  const motion = matchMedia("(prefers-reduced-motion: no-preference) and (pointer:fine)");
+  for (const hero of document.querySelectorAll(".atlas")) {
+    hero.addEventListener("pointermove", e => {
+      if (!motion.matches || document.hidden) return;
+      const box = hero.getBoundingClientRect();
+      hero.style.setProperty("--pan", (e.clientX - box.left)/box.width - .5);
+    });
+    hero.addEventListener("pointerleave", () => hero.style.setProperty("--pan", 0));
+  }
+  const pause = () => document.documentElement.classList.toggle("paused", document.hidden);
+  document.addEventListener("visibilitychange", pause);
+  pause();
+})();
