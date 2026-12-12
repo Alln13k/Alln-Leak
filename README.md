@@ -1,3 +1,7 @@
+# Lot B — Accès
+
+Dans Rôles automatiques, ouvrir État des modules, Vérification, Rôles ou Statuts. Modules désactivés à la livraison. Les réglages sont servis par le bot via /api/access et /api/state. Les anciennes règles restent indépendantes. Les tests intégrés utilisent un serveur Discord simulé. Voir la branche bot pour SETUP.md, CHANGELOG.md et COMMANDES.md.
+
 # Lot A — Publications et accueil
 
 Configuration contient les réglages, les accès, les demandes et la sauvegarde. Publications contient la diffusion avancée. Déployer avec le bot du lot A. Les tests intégrés sont dans le dépôt de développement.

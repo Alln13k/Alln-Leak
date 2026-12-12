@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     if (
       req.method === "POST" &&
       (!body ||
-        !["community","leaks", "rules", "commands", "config"].includes(body.resource))
+        !["access","community","leaks", "rules", "commands", "config"].includes(body.resource))
     )
       return res.status(400).json({ error: "Ressource invalide" });
     const query = new URL(req.url ?? "/api/control", "http://localhost")
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     const path =
       req.method === "GET" ? (query.get("resource") ?? "state") : body.resource;
     if (
-      !["community","state", "audit", "leaks", "rules", "commands", "config"].includes(path)
+      !["access","community","state", "audit", "leaks", "rules", "commands", "config"].includes(path)
     )
       return res.status(400).json({ error: "Ressource invalide" });
     query.delete("resource");
