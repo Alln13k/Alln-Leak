@@ -2,7 +2,7 @@
 
 ## Direction actuelle : liquid glass arrondi et gras
 
-À la demande suivante, `web/public/rounded.css` est chargé après les styles
+À la demande suivante, `public/rounded.css` est chargé après les styles
 existants. Il conserve les IDs et contrats, tout en réintroduisant le verre,
 les arrondis et les effets 3D. Le reste de ce document décrit la passe monochrome
 précédente et sert d’historique.
@@ -32,7 +32,7 @@ contrastée. Les routes, formulaires, IDs et contrats métier sont conservés.
 - **IBM Plex Mono**, labels, index, métadonnées et boutons uniquement : repères
   techniques précis sans transformer toute l’interface en faux terminal.
 
-Polices auto-hébergées dans web/public/fonts/, avec licences OFL. Aucun service
+Polices auto-hébergées dans public/fonts/, avec licences OFL. Aucun service
 de polices externe n’est appelé. Couleurs principales : #050505, #0A0A0A, #EDEDED,
 gris. Le rouge est réservé à la suppression, le rouge/cyan aux glitches brefs.
 
@@ -40,12 +40,12 @@ gris. Le rouge est réservé à la suppression, le rouge/cyan aux glitches brefs
 
 | Fichier | Responsabilité |
 |---|---|
-| web/public/glass.css | Nouvelle direction monochrome ; ancienne URL conservée |
-| web/public/signal.js | Décodage, glitch rare, réticule, coordonnées et horloge réelle |
-| web/public/effects.js | Helpers UI existants : modal, transitions, notifications, compteurs |
-| web/public/admin.html | Structure métier conservée, chargement de la couche visuelle |
-| web/public/fonts/ | Syne/Inter/IBM Plex Mono et licences |
-| web/server.mjs / build.mjs | Distribution locale et Vercel des assets |
+| public/glass.css | Nouvelle direction monochrome ; ancienne URL conservée |
+| public/signal.js | Décodage, glitch rare, réticule, coordonnées et horloge réelle |
+| public/effects.js | Helpers UI existants : modal, transitions, notifications, compteurs |
+| public/admin.html | Structure métier conservée, chargement de la couche visuelle |
+| public/fonts/ | Syne/Inter/IBM Plex Mono et licences |
+| server.mjs / build.mjs | Distribution locale et Vercel des assets |
 
 ## Intensité et désactivation
 

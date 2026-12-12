@@ -1,1 +1,0 @@
-{"name":"alln-leak-panel","private":true,"type":"module","scripts":{"build":"node build.mjs","dev":"node server.mjs"},"engines":{"node":"22.x"}}

@@ -1,67 +1,66 @@
-# Site et panel sur Vercel
+# Site et panel sur Vercel — branche web à la racine
 
 Projet `alln-leak-panel`, équipe `mrfayzlis-projects`, dépôt connecté
-https://github.com/Alln13k/Alln-Leak, branche production `web` après séparation.
+https://github.com/Alln13k/Alln-Leak, branche production `web`.
+Ce guide concerne la branche web, où le site se trouve directement à la racine.
+La sauvegarde main conserve son ancienne arborescence monorepo.
 
 | Réglage | Valeur |
 |---|---|
-| Root Directory | web |
+| Root Directory | vide : racine du dépôt |
 | Framework | Other |
 | Build Command | npm run build |
 | Output Directory | dist |
 | Node | 22.x |
-| Sources hors racine | exclues |
 
-Les fonctions `web/api/` et `web/lib/` restent côté serveur. Le bot, ses données
-et son daemon ne sont pas hébergés sur Vercel.
+Les dossiers public/, api/, lib/ et les fichiers package.json, build.mjs,
+server.mjs, vercel.json sont à la racine de web. Les fonctions api/ et lib/
+restent côté serveur. Aucun bot permanent ne tourne sur Vercel.
 
-`git.deploymentEnabled` n’autorise que la branche `web`. La branche bot possède
-un `web/vercel.json` minimal désactivant les déploiements, sans code de site.
-Référence : https://vercel.com/docs/project-configuration/git-configuration.
+BOT_API_SECRET et PANEL_ADMIN_KEY sont déjà configurés en production. Ne pas les
+remplacer sans rotation coordonnée avec le VPS. BOT_API_URL sera ajouté une fois
+l’API Oracle accessible en HTTPS. Les variables de preview sont distinctes.
 
-BOT_API_SECRET et PANEL_ADMIN_KEY sont déjà configurés comme secrets de production
-après autorisation explicite. BOT_API_URL doit être ajouté quand le bot Oracle et
-son HTTPS sont installés. Aucun secret n’a de préfixe public.
+Depuis un clone de la branche web :
 
 ```sh
-npx --yes vercel login
 npx --yes vercel project inspect alln-leak-panel --scope mrfayzlis-projects --non-interactive
-npx --yes vercel link --project alln-leak-panel --scope mrfayzlis-projects --yes --cwd web
-npx --yes vercel env add BOT_API_URL --environment production --project alln-leak-panel --scope mrfayzlis-projects --cwd web
+npx --yes vercel link --project alln-leak-panel --scope mrfayzlis-projects --yes
+npx --yes vercel env add BOT_API_URL --environment production --project alln-leak-panel --scope mrfayzlis-projects
 ```
 
-Saisir l’URL `https://api.votre-domaine.fr` dans l’invite. Pour une nouvelle
-installation ou une rotation, les secrets passent aussi par stdin/l’invite :
+Saisir l’URL HTTPS du VPS dans l’invite. Pour une nouvelle installation ou une
+rotation autorisée, saisir les secrets dans l’invite, sans --value :
 
 ```sh
-npx --yes vercel env add BOT_API_SECRET --environment production --sensitive --project alln-leak-panel --scope mrfayzlis-projects --cwd web
-npx --yes vercel env add PANEL_ADMIN_KEY --environment production --sensitive --project alln-leak-panel --scope mrfayzlis-projects --cwd web
+npx --yes vercel env add BOT_API_SECRET --environment production --sensitive --project alln-leak-panel --scope mrfayzlis-projects
+npx --yes vercel env add PANEL_ADMIN_KEY --environment production --sensitive --project alln-leak-panel --scope mrfayzlis-projects
 ```
 
-Ne pas remplacer les valeurs existantes sans rotation coordonnée avec le VPS.
-Ne pas utiliser --value pour mettre un secret dans l’historique de commandes.
-Les variables de preview sont distinctes et ne sont pas provisionnées ici.
-
-Le push sur web déclenche le build Git avec la racine `web`. Pour observer :
+Un push sur web déclenche la production. git.deploymentEnabled autorise uniquement
+web ; le vercel.json racine de bot désactive ses déploiements. Le .vercelignore de
+web exclut les secrets, données locales, tests, docs et sorties de build, et conserve
+package.json, public/, api/, lib/ et build.mjs.
 
 ```sh
+npm test
+npm run build
 npx --yes vercel list alln-leak-panel --scope mrfayzlis-projects
 npx --yes vercel inspect URL_DU_DEPLOIEMENT --scope mrfayzlis-projects
 ```
 
-Pour un envoi CLI, lancer depuis la **racine du monorepo** (pas depuis web/, sinon
-le CLI ajoute le Root Directory et cherche web/web). Le .vercelignore racine exclut
-le bot, les données, les tests et tous les .env. Vérifier les fichiers puis déployer :
+Pour un envoi CLI depuis la racine du clone web uniquement :
 
 ```sh
 npx --yes vercel deploy --dry --json --project alln-leak-panel --scope mrfayzlis-projects
 npx --yes vercel deploy --prod --project alln-leak-panel --scope mrfayzlis-projects
 ```
 
-Ne jamais inclure les .env. Une fois les variables changées,
-redéployer pour les prendre en compte. Vérifier `/`, `/admin.html`, CSS/JS/polices
-et les réponses maîtrisées des fonctions sans VPS ; aucune donnée de démonstration
-ne doit masquer un raccordement manquant.
+Ne pas déployer depuis la sauvegarde main. Ne jamais inclure les .env.
+Après changement de variables, redéployer. Sans BOT_API_URL, les API répondent
+503 explicitement. Vérifier /, /admin.html, assets et fonctions après déploiement.
 
-Références : [configuration](https://vercel.com/docs/project-configuration),
-[connexion Git](https://vercel.com/docs/cli/git).
+Référence : https://vercel.com/docs/project-configuration/git-configuration.
+
+Journal — 12 décembre 2026 : Root Directory passé de web à la racine du dépôt,
+commandes et chemins adaptés à la branche web aplatie ; secrets existants conservés.

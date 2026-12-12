@@ -7,18 +7,18 @@ Le bot permanent est développé sur la branche `bot` et destiné au VPS Oracle.
 ## Architecture
 
 ```text
-web/
-  public/                   catalogue, panel et scripts navigateur
+
+public/                   catalogue, panel et scripts navigateur
     fonts/                  polices auto-hébergées et licences
     rounded.css             Manrope grasse, verre arrondi, reflets et tilt 3D
-  api/control.js            proxy privé avec authentification administrateur
-  api/catalog.js            lecture publique limitée aux ressources publiques
-  lib/upstream.js           validation et appels HTTP vers le bot
-  tests/proxy.test.js        autorisation et filtrage du proxy
-  build.mjs                 copie des ressources vers dist/
-  server.mjs                serveur de développement
-  vercel.json               build, sortie et en-têtes de sécurité
-  .env.example              variables documentées sans secrets
+api/control.js            proxy privé avec authentification administrateur
+api/catalog.js            lecture publique limitée aux ressources publiques
+lib/upstream.js           validation et appels HTTP vers le bot
+tests/proxy.test.js        autorisation et filtrage du proxy
+build.mjs                 copie des ressources vers dist/
+server.mjs                serveur de développement
+vercel.json               build, sortie et en-têtes de sécurité
+.env.example              variables documentées sans secrets
 docs/DESIGN.md              direction artistique et réglages d’animation
 docs/VERCEL.md              configuration de déploiement
 docs/VERIFICATION.md        historique et limites des vérifications
@@ -37,20 +37,20 @@ La logique et les permissions restent contrôlées par l’API du bot.
 Le panel utilise Manrope en gras, des panneaux arrondis, un verre sombre flouté,
 des reflets et un suivi 3D discret. Le formulaire ne tourne pas pendant la saisie.
 Le mouvement réduit désactive les animations et le mobile allège les effets.
-Les réglages CSS sont au début de web/public/rounded.css.
+Les réglages CSS sont au début de public/rounded.css.
 
 ## Installation et environnement
 
 ```sh
 git clone --branch web --single-branch https://github.com/Alln13k/Alln-Leak.git
 cd Alln-Leak
-cp web/.env.example web/.env.local
+cp .env.example .env.local
 npm test
 npm run build
 npm run dev
 ```
 
-Node 22. Le serveur local lit web/.env.local. Variables serveur : `BOT_API_URL`
+Node 22. Le serveur local lit .env.local. Variables serveur : `BOT_API_URL`
 (URL HTTPS du VPS), `BOT_API_SECRET` (identique au bot), `PANEL_ADMIN_KEY`
 (clé privée distincte d’administration). `BOT_API_ALLOW_LOCAL_HTTP=true` est réservé
 au développement local. Ne jamais utiliser un préfixe public pour ces variables.
@@ -59,12 +59,12 @@ La clé administrateur ne remplace pas un futur OAuth multi-utilisateur.
 ## Vercel
 
 - Projet : `alln-leak-panel`, équipe `mrfayzlis-projects`.
-- Production Branch : `web` ; Root Directory : `web`.
+- Production Branch : `web` ; Root Directory : vide (racine du dépôt).
 - git.deploymentEnabled autorise uniquement web (autres branches désactivées).
 - Framework : Other ; Build : `npm run build` ; Output : `dist` ; Node : 22.x.
 - Les secrets existants sont conservés. BOT_API_URL sera renseigné après le VPS.
 - [Site](https://alln-leak-panel.vercel.app),
-  [panel](https://alln-leak-panel.vercel.app/admin.html).
+[panel](https://alln-leak-panel.vercel.app/admin.html).
 
 Un push sur web déclenche le déploiement. Aucun bot permanent ne tourne sur Vercel.
 Voir [docs/VERCEL.md](docs/VERCEL.md). Sans BOT_API_URL, les API affichent une
@@ -72,16 +72,19 @@ indisponibilité explicite (503), aucune donnée fictive en production.
 
 ## Journal et suite
 
-- 12 décembre 2026 : création de la branche web autonome, conservation du dossier
-  web/ et des routes existantes, README dédié, CI build et tests du proxy.
-  Le test du proxy et le build passent dans un export isolé ; le workflow GitHub
-  48974032778 est vert. Vercel confirme la production sur web, racine web.
-  Production READY du code 04bd665, contrôlée à 13 h 28 (Paris) : 18 vérifications
-  réussies, aucune erreur JavaScript ; rapport et captures live dans docs/.
+- 12 décembre 2026 : code déplacé à la racine de la branche web à la demande du
+  propriétaire : public/, api/, lib/, tests/, build.mjs, server.mjs et vercel.json.
+  Script npm test ajouté au package du site ; CI et .vercelignore adaptés.
+  Vercel utilise désormais la racine du dépôt, branche de production web.
+  Les variables sensibles existantes sont conservées. Les contrats API et le
+  rendu restent identiques. README et guide Vercel mis à jour avec les chemins.
+- Vérification précédente : 18 contrôles de production réussis sur le code
+  04bd665. La migration est vérifiée par un nouveau build et un test du proxy,
+  puis un contrôle du domaine de production après déploiement.
 - Même intervention : coins arrondis, Manrope grasse auto-hébergée, liquid glass,
-  flottement et tilt 3D ; contrôle desktop/mobile et mouvement réduit dans main.
+flottement et tilt 3D ; contrôle desktop/mobile et mouvement réduit dans main.
 - À faire : installer le bot Oracle depuis la branche bot, définir BOT_API_URL,
-  redéployer puis valider les parcours réels Discord. Les captures historiques
-  utilisent des fixtures ; elles ne prouvent pas que le VPS est connecté.
+redéployer puis valider les parcours réels Discord. Les captures historiques
+utilisent des fixtures ; elles ne prouvent pas que le VPS est connecté.
 - Pour la suite : modifier cette branche et actualiser ce README à chaque lot.
-  Ne pas fusionner la branche bot dans web ; conserver les contrats API compatibles.
+Ne pas fusionner la branche bot dans web ; conserver les contrats API compatibles.

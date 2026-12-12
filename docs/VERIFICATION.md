@@ -56,7 +56,7 @@ live et le guide DESIGN.md décrivent désormais Signal & Bruit.
 | Proxy serveur authentifié | webProxy.test.js, refus d’accès navigateur et aucun secret retourné |
 | UI Signal & Bruit sans perte métier | 4 scénarios Chromium ; typo, noms accessibles et captures inspectées |
 | Responsive et accessibilité | dock connecté, onglets, mode réduit, annulation de confirmation |
-| Déploiement uniquement web | dry-run Vercel : 19 fichiers non vides, web/package.json présent, aucun fichier inattendu |
+| Déploiement uniquement web | dry-run Vercel : 19 fichiers non vides, package.json présent, aucun fichier inattendu |
 | Secrets hors code | exclusions Git/Vercel ; variables Vercel Hidden/Secret confirmées |
 
 Commandes exécutées avec succès :

@@ -1,10 +1,13 @@
 {
-  "name": "alln-leak-web",
+  "name": "alln-leak-panel",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm --prefix web run build",
-    "dev": "npm --prefix web run dev",
-    "test": "node --test web/tests/*.test.js"
+    "build": "node build.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
