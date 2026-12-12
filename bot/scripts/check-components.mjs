@@ -97,7 +97,9 @@ async function main() {
       fail(`${relative(ROOT, file)}: toJSON: ${err.message}`);
     }
   }
-  if (commands.length !== 25) fail(`${commands.length} commandes (attendu 25)`);
+  const expectedCommands = ['action', 'automod', 'ban', 'blacklist', 'clear', 'config', 'embed', 'giveaway', 'help_panel', 'history', 'kick', 'leak', 'logs', 'mute', 'note', 'poll', 'raidmode', 'rules_panel', 'scamcheck', 'security', 'stats', 'statusrole', 'suggest', 'ticket', 'ticket_panel', 'unmute', 'warn'];
+  for (const name of expectedCommands) if (!commands.some(command => command.name === name)) fail(`Commande attendue absente : ${name}`);
+  if (new Set(commands.map(command => command.name)).size !== commands.length) fail('Noms de commandes dupliqués');
   notes.push(`${commands.length} commandes chargées`);
 
   const embedCommand = commands.find((command) => command.name === 'embed');

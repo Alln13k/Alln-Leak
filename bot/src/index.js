@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import { startApi } from './api.js';
+import { startRoleRules } from './services/roleRules.js';
 import {
   Client,
   Collection,
@@ -41,6 +43,8 @@ const client = new Client({
 });
 
 client.commands = new Collection();
+let api;
+let stopRules;
 
 function startServices() {
   // Chaque service est idempotent et lit la configuration à chaque exécution :
@@ -61,11 +65,14 @@ client.once(Events.ClientReady, async () => {
     console.error(`[alln-utils] chargement commandes: ${err.stack ?? err.message}`);
   }
   startServices();
+  stopRules = startRoleRules(client);
+  api = startApi(client);
 });
 
 // --- Routeur d'interactions unique -----------------------------------------
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.guildId !== process.env.GUILD_ID) return safeError(interaction, 'Serveur non autorisé.');
     if (interaction.isChatInputCommand()) {
       const command = client.commands.get(interaction.commandName);
       if (!command) return safeError(interaction, 'Commande inconnue.');
@@ -109,6 +116,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 // --- Événements serveur -----------------------------------------------------
 client.on(Events.GuildMemberAdd, async (member) => {
+  if (member.guild.id !== process.env.GUILD_ID) return;
   try {
     const config = getConfig();
     if (config.autoroleId) {
@@ -124,6 +132,7 @@ client.on(Events.GuildMemberAdd, async (member) => {
 });
 
 client.on(Events.MessageCreate, async (message) => {
+  if (message.guildId !== process.env.GUILD_ID) return;
   if (!message.guild || message.author?.bot || message.system) return;
   try {
     const securityHandled = await handleNewAccountLink(client, message);
@@ -147,7 +156,14 @@ process.on('uncaughtException', (err) => {
   console.error(`[alln-utils] uncaughtException: ${err?.stack ?? err}`);
 });
 
-if (!process.env.DISCORD_TOKEN) {
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
+  stopRules?.();
+  api?.close();
+  client.destroy();
+  setTimeout(() => process.exit(0), 1000).unref();
+});
+
+if (!process.env.DISCORD_TOKEN || !/^\d{15,22}$/.test(process.env.GUILD_ID ?? '')) {
   console.error('[alln-utils] DISCORD_TOKEN manquant dans .env');
   process.exit(1);
 }

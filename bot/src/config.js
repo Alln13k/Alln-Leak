@@ -100,7 +100,10 @@ export function validateConfigValue(key, value) {
   const meta = CONFIG_KEYS[key];
   if (!meta) throw new Error(`Clé de configuration inconnue : ${key}`);
 
-  if (meta.type === 'bool') return Boolean(value);
+  if (meta.type === 'bool') {
+    if (typeof value !== 'boolean') throw new Error('Booléen attendu.');
+    return value;
+  }
 
   if (meta.type === 'int') {
     const number = typeof value === 'number' ? value : Number(String(value ?? '').trim());
@@ -119,6 +122,7 @@ export function validateConfigValue(key, value) {
 
   if (meta.type === 'string') {
     const text = String(value ?? '');
+    if (key === 'statusRoleMatchMode' && !['contains', 'exact', 'startswith'].includes(text)) throw new Error('Mode de correspondance inconnu.');
     if (text.length > (meta.maxLength ?? 1000)) {
       throw new Error(`Texte trop long (maximum ${meta.maxLength ?? 1000} caractères).`);
     }
@@ -214,21 +218,26 @@ export function getConfig() {
   merged.logChannelOverrides = { ...(stored.logChannelOverrides ?? {}) };
 
   cache = merged;
-  writeStore('config', merged);
   return cache;
 }
 
 export function saveConfig(patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('Objet de configuration attendu.');
+  const validated = {};
+  for (const [key, value] of Object.entries(patch)) {
+    if (!Object.hasOwn(CONFIG_KEYS, key)) throw new Error(`Clé de configuration inconnue : ${key}`);
+    validated[key] = validateConfigValue(key, value);
+  }
   const next = { ...getConfig() };
-  for (const [key, value] of Object.entries(patch ?? {})) {
-    if (key in CONFIG_KEYS) next[key] = value;
+  for (const [key, value] of Object.entries(validated)) {
+    next[key] = structuredClone(value);
   }
   if (patch?.logEvents && typeof patch.logEvents === 'object' && !Array.isArray(patch.logEvents)) {
     next.logEvents = mergeLogEvents(LOG_DEFAULTS, patch.logEvents);
   }
-  cache = next;
   writeStore('config', next);
-  notifyConfigChange(patch ?? {});
+  cache = next;
+  notifyConfigChange(validated);
   return next;
 }
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_DIR = path.join(ROOT, 'data');
+const DATA_DIR = process.env.BOT_DATA_DIR ? path.resolve(process.env.BOT_DATA_DIR) : path.join(ROOT, 'data');
 
 export function ensureDataDir() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -22,14 +22,11 @@ export function readStore(name, fallback) {
       return structuredClone(fallback);
     }
     const raw = fs.readFileSync(file, 'utf8').trim();
-    if (!raw) {
-      fs.writeFileSync(file, JSON.stringify(fallback, null, 2), 'utf8');
-      return structuredClone(fallback);
-    }
+    if (!raw) throw new Error('Fichier de stockage vide');
     return JSON.parse(raw);
   } catch (err) {
     console.error(`[alln-utils] lecture ${name}.json échouée: ${err.message}`);
-    return structuredClone(fallback);
+    throw new Error(`Stockage ${name} inaccessible ou corrompu`, { cause: err });
   }
 }
 

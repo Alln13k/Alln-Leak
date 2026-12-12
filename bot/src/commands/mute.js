@@ -6,6 +6,7 @@ import {
 import { buildEmbed, buildError } from '../embeds.js';
 import { log } from '../logger.js';
 import { requireStaff } from '../permissions.js';
+import { requireModerationAccess } from '../services/moderationAccess.js';
 
 export default {
   category: 'Modération',
@@ -16,19 +17,22 @@ export default {
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
     .setDMPermission(false)
     .addUserOption((opt) => opt.setName('utilisateur').setDescription('Utilisateur à rendre muet').setRequired(true))
-    .addIntegerOption((opt) => opt.setName('duree').setDescription('Durée en minutes').setRequired(false))
+    .addIntegerOption((opt) => opt.setName('duree').setDescription('Durée en minutes (60 par défaut)').setMinValue(1).setMaxValue(40320).setRequired(false))
     .addStringOption((opt) => opt.setName('raison').setDescription('Raison du mute').setRequired(false)),
 
   async execute(interaction) {
     if (!(await requireStaff(interaction))) return;
     const user = interaction.options.getUser('utilisateur', true);
-    const duree = interaction.options.getInteger('duree');
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    if (!await requireModerationAccess(interaction, user, PermissionFlagsBits.ModerateMembers, 'mute')) return;
+    const duree = interaction.options.getInteger('duree') ?? 60;
+    if (duree < 1 || duree > 40320) throw new Error('Durée attendue : 1 à 40320 minutes.');
     const raison = interaction.options.getString('raison') ?? 'Aucune raison';
     const member = interaction.guild.members.cache.get(user.id) ?? await interaction.guild.members.fetch(user.id).catch(() => null);
-    if (!member) return interaction.reply({ embeds: [buildError('Membre introuvable.')], flags: MessageFlags.Ephemeral });
+    if (!member) return interaction.editReply({ embeds: [buildError('Membre introuvable.')] });
 
     const until = duree ? new Date(Date.now() + duree * 60000) : null;
-    await member.timeout(until, raison).catch(() => null);
+    await member.timeout(until, raison);
 
     await log(interaction.client, 'moderation', 'mute', {
       guild: interaction.guild,
@@ -40,9 +44,8 @@ export default {
       ],
     });
 
-    return interaction.reply({
+    return interaction.editReply({
       embeds: [buildEmbed({ dark: true, title: 'Mute', description: `<@${user.id}> a été rendu muet.` })],
-      flags: MessageFlags.Ephemeral,
     });
   },
 };

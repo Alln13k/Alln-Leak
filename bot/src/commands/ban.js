@@ -6,6 +6,7 @@ import {
 import { buildEmbed } from '../embeds.js';
 import { log } from '../logger.js';
 import { requireStaff } from '../permissions.js';
+import { requireModerationAccess } from '../services/moderationAccess.js';
 
 export default {
   category: 'Modération',
@@ -21,8 +22,10 @@ export default {
   async execute(interaction) {
     if (!(await requireStaff(interaction))) return;
     const user = interaction.options.getUser('utilisateur', true);
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    if (!await requireModerationAccess(interaction, user, PermissionFlagsBits.BanMembers, 'ban')) return;
     const raison = interaction.options.getString('raison') ?? 'Aucune raison';
-    await interaction.guild.members.ban(user, { reason: raison }).catch(() => null);
+    await interaction.guild.members.ban(user, { reason: raison });
 
     await log(interaction.client, 'moderation', 'ban', {
       guild: interaction.guild,
@@ -33,9 +36,8 @@ export default {
       ],
     });
 
-    return interaction.reply({
+    return interaction.editReply({
       embeds: [buildEmbed({ dark: true, title: 'Ban', description: `<@${user.id}> a été banni.` })],
-      flags: MessageFlags.Ephemeral,
     });
   },
 };

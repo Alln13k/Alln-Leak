@@ -6,6 +6,7 @@ import {
 import { buildEmbed, buildError } from '../embeds.js';
 import { log } from '../logger.js';
 import { requireStaff } from '../permissions.js';
+import { requireModerationAccess } from '../services/moderationAccess.js';
 
 export default {
   category: 'Modération',
@@ -21,9 +22,11 @@ export default {
   async execute(interaction) {
     if (!(await requireStaff(interaction))) return;
     const user = interaction.options.getUser('utilisateur', true);
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    if (!await requireModerationAccess(interaction, user, PermissionFlagsBits.KickMembers, 'kick')) return;
     const raison = interaction.options.getString('raison') ?? 'Aucune raison';
     const member = interaction.guild.members.cache.get(user.id) ?? await interaction.guild.members.fetch(user.id).catch(() => null);
-    if (!member) return interaction.reply({ embeds: [buildError('Membre introuvable.')], flags: MessageFlags.Ephemeral });
+    if (!member) return interaction.editReply({ embeds: [buildError('Membre introuvable.')] });
     await member.kick(raison);
 
     await log(interaction.client, 'moderation', 'kick', {
@@ -35,9 +38,8 @@ export default {
       ],
     });
 
-    return interaction.reply({
+    return interaction.editReply({
       embeds: [buildEmbed({ dark: true, title: 'Kick', description: `<@${user.id}> a été expulsé.` })],
-      flags: MessageFlags.Ephemeral,
     });
   },
 };

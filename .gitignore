@@ -8,6 +8,9 @@ node_modules/
 
 # Données runtime (config, warns, tickets, giveaways, etc.)
 data/
+bot/data/
+web/dist/
+.vercel/
 
 # Logs et fichiers temporaires
 *.log
