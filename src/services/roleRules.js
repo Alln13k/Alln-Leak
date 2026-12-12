@@ -112,7 +112,8 @@ export function createRoleRuleEngine(
     lastSync = null,
     lastError = null;
   async function apply(member) {
-    const rules = readRules().filter((r) => r.enabled);
+    const optedOut=readStore("access-state",{}).out?.[member.id];
+    const rules = readRules().filter((r) => r.enabled&&(!optedOut||["role","boost"].includes(r.type)));
     let tag;
     if (rules.some((r) => r.type === "tag")) {
       try {

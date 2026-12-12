@@ -1,6 +1,7 @@
 import { Events, PermissionFlagsBits } from 'discord.js';
 import { isAllowedGuild, allowedGuilds } from '../scope.js';
 import { getRules } from './roleRules.js';
+import {data as accessData} from "../modules/access.js";
 import { getConfig, onConfigChange } from '../config.js';
 import { log } from '../logger.js';
 
@@ -122,6 +123,7 @@ async function roleIsAssignable(client, guild, roleId) {
 }
 
 async function applyRole(client, member, state, config) {
+  if(!member?.presence||accessData().out[member.id])return;
   if (!isAllowedGuild(member?.guild)) return;
   if (getRules().some(rule => rule.enabled && rule.roleId === config.roleId)) return;
   if (!member || !config.roleId || !isEligible(member, config)) return;

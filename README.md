@@ -1,3 +1,7 @@
+# Lot B — Accès
+
+Dans Rôles automatiques, ouvrir État des modules, Vérification, Rôles ou Statuts. Modules désactivés à la livraison. Les réglages sont servis par le bot via /api/access et /api/state. Les anciennes règles restent indépendantes. Les tests intégrés utilisent un serveur Discord simulé. Voir la branche bot pour SETUP.md, CHANGELOG.md et COMMANDES.md.
+
 # ALLN UTILS
 
 Bot discord.js v14. Voir [installation](SETUP.md), [commandes générées](COMMANDES.md) et [journal](CHANGELOG.md).

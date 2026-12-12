@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import {snapshot,control} from "./modules/runtime.js";
 import {
   settings,
   directory,
@@ -62,6 +63,7 @@ export function startApi(client) {
           return reply(200, {
             ready: client.isReady(),
             community: settings(),
+            access:snapshot(client),
             directory: directory(client),
             social: social(),
             guildId: process.env.GUILD_ID,
@@ -118,6 +120,10 @@ export function startApi(client) {
         if (!input || typeof input !== "object" || Array.isArray(input))
           return reply(400, { error: "Objet JSON attendu" });
         let result;
+        if(path==="/api/access"){
+          try{return reply(200,await control(client,input))}
+          catch(e){recordAudit("access:refus","failure");return reply(400,{error:e.code?"Échec Discord. Vérifie les permissions.":e.message})}
+        }
         if (path === "/api/community") {
           if (input.action === "test") {
             const guild = client.guilds.cache.get(process.env.GUILD_ID);

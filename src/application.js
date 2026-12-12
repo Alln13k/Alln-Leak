@@ -1,4 +1,6 @@
 import { startApi } from "./api.js";
+import {start as startAccess,interaction as accessInteraction} from "./modules/runtime.js";
+import {config as accessConfig} from "./modules/access.js";
 import {events} from "./modules/accueil/index.js";
 import {schedule} from "./modules/catalogue/jobs.js";
 import {handle as catalogueInteraction} from "./modules/catalogue/commands.js";
@@ -42,6 +44,7 @@ export function createApplication(client = null) {
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildMembers,
       GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.MessageContent,
       GatewayIntentBits.GuildModeration,
       GatewayIntentBits.GuildPresences,
@@ -60,6 +63,7 @@ export function createApplication(client = null) {
   let api;
   let stopRules;
   let stopEvents,stopJobs;
+  let stopAccess;
   let stopped = false;
   let memberStartup = Promise.resolve();
 
@@ -70,6 +74,7 @@ export function createApplication(client = null) {
     startWelcomeService(client);
     stopEvents=events(client);
     stopJobs=schedule(client);
+    stopAccess=startAccess(client);
     memberStartup = startMemberCountService(client).catch((err) => {
       console.error(
         `[alln-utils] démarrage compteur membres: ${err.stack ?? err.message}`,
@@ -83,6 +88,14 @@ export function createApplication(client = null) {
     startServices();
     stopRules = startRoleRules(client);
     api = startApi(client);
+    const guild=client.guilds.cache.get(process.env.GUILD_ID);
+    if(guild?.commands)try{
+      const current=await guild.commands.fetch();
+      for(const command of client.commands.values()){
+        if(!current.some(c=>c.name===command.data.name))await guild.commands.create(command.data.toJSON());
+      }
+      console.log("[alln-utils] Commandes synchronisées : "+client.commands.size);
+    }catch(error){console.error("[alln-utils] Synchronisation impossible",error.code)}
   });
 
   // --- Routeur d'interactions unique -----------------------------------------
@@ -91,6 +104,7 @@ export function createApplication(client = null) {
       if (stopped || !isAllowedGuild(interaction.guildId))
         return safeError(interaction, "Serveur non autorisé.");
       if(interaction.customId?.startsWith("catalogue:")||interaction.isAutocomplete?.()&&["recherche","avis","collection"].includes(interaction.commandName))return await catalogueInteraction(interaction);
+      if(/^(verify|pick):/.test(interaction.customId))return await accessInteraction(interaction);
       if (interaction.isChatInputCommand()) {
         const command = client.commands.get(interaction.commandName);
         if (!command) return safeError(interaction, "Commande inconnue.");
@@ -148,7 +162,7 @@ export function createApplication(client = null) {
           throw new Error("Autorôle non attribuable");
         await member.roles.add(role, "Autorole");
       }
-      if (config.rulesChannelId || config.unverifiedRoleId) {
+      if (!accessConfig().verification.enabled&&(config.rulesChannelId || config.unverifiedRoleId)) {
         await applyUnverifiedRole(member);
       }
       await handleSecurityJoin(client, member);
@@ -193,6 +207,7 @@ export function createApplication(client = null) {
       stopStatusRoleService(client);
       stopWelcomeService();
       stopEvents?.();stopJobs?.();
+      stopAccess?.();
       if (api?.listening)
         await new Promise((resolve) => {
           api.close(resolve);

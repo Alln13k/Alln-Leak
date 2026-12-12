@@ -21,17 +21,23 @@
 - /mute — Rend muet un membre
 - /note — Ajoute une note sur un utilisateur
 - /poll — Crée un sondage simple
+- /presence — Consulter les présences enregistrées
 - /publier — Ouvrir le formulaire de publication
 - /raidmode — Active ou désactive le raid mode
 - /recherche — Explorer les ressources
+- /role-panel — Envoyer un panneau enregistré
+- /roles-regles — Tester les règles sur un membre
 - /rules_panel — Affiche le panneau d'acceptation des règles
 - /scamcheck — Vérifie un lien ou un utilisateur pour un éventuel scam
 - /security — Commandes de sécurité
 - /stats — Affiche les statistiques du serveur
 - /statusrole — Gère le watcher de statut automatique
+- /statut — Gérer la confidentialité de ma présence
 - /suggest — Envoie une suggestion au staff
 - /suivre — Activer ou couper les notifications privées
 - /ticket — Gère un ticket
 - /ticket_panel — Affiche le panel d'ouverture de tickets
 - /unmute — Retire le timeout d'un membre
+- /verification-statut — Consulter ma vérification
+- /verifier — Relancer la vérification
 - /warn — Gère les warns d'un utilisateur

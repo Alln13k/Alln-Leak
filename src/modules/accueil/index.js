@@ -101,6 +101,7 @@ export function events(client) {
         counts = readStore("invitationCounts", {});
       if (links[member.id]) return;
       links[member.id] = {
+        code: changed[0].code,
         inviter,
         young: Date.now() - member.user.createdTimestamp < 604800000,
       };

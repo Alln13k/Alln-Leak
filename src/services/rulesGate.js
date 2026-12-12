@@ -1,4 +1,5 @@
 import { getConfig } from '../config.js';
+import {config as accessConfig} from "../modules/access.js";
 import { log } from '../logger.js';
 import { PermissionFlagsBits } from 'discord.js';
 import { assertGuild } from '../scope.js';
@@ -23,6 +24,7 @@ export async function applyUnverifiedRole(member) {
 }
 
 export async function acceptRules(client, member, guild) {
+  if(accessConfig().verification.enabled)return {ok:false,reason:"Utilise le nouveau panneau de vérification."};
   assertGuild(guild);
   const config = getConfig();
   if (!config.verifiedRoleId) {
