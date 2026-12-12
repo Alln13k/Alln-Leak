@@ -10,6 +10,7 @@ import { safeDefer, safeReply } from '../respond.js';
 import { addWarning, clearWarns, getWarns } from '../db.js';
 import { getConfig } from '../config.js';
 import { applyWarnThresholds } from '../warnSystem.js';
+import { requireModerationAccess } from '../services/moderationAccess.js';
 
 const EPHEMERAL = { flags: MessageFlags.Ephemeral };
 
@@ -48,9 +49,9 @@ export default {
     if (sub === 'add') {
       const user = interaction.options.getUser('utilisateur', true);
       const raison = interaction.options.getString('raison', true);
-      addWarning(user.id, interaction.user.id, raison);
-
       if (!(await safeDefer(interaction, EPHEMERAL))) return;
+      if (!await requireModerationAccess(interaction, user, PermissionFlagsBits.ModerateMembers, 'warn')) return;
+      addWarning(user.id, interaction.user.id, raison);
 
       const total = getWarns(user.id).length;
       const thresholds = getConfig().warnThresholds ?? { mute: 3, kick: 5, ban: 7 };
@@ -100,6 +101,7 @@ export default {
     if (sub === 'clear') {
       const user = interaction.options.getUser('utilisateur', true);
       if (!(await safeDefer(interaction, EPHEMERAL))) return;
+      if (!await requireModerationAccess(interaction, user, PermissionFlagsBits.ModerateMembers, 'warn')) return;
       const count = clearWarns(user.id);
       await log(interaction.client, 'moderation', 'clearwarns', {
         guild: interaction.guild,

@@ -13,7 +13,7 @@ try {
   for (const script of ['check.js', 'check-components.mjs', 'check-interactions.mjs', 'check-statusrole.mjs', 'check-raidtrap.mjs', 'check-welcome.mjs']) {
     const result = spawnSync(process.execPath, [join(workspace, 'scripts', script)], {
       cwd: workspace,
-      env: { ...process.env, BOT_DATA_DIR: join(workspace, 'data') },
+      env: { ...process.env, GUILD_ID: script === 'check-interactions.mjs' ? 'g1' : '123456789012345660', BOT_DATA_DIR: join(workspace, 'data') },
       stdio: 'inherit',
       timeout: 60_000,
       windowsHide: true,

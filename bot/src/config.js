@@ -10,6 +10,7 @@ function cloneDefault(value) {
 }
 
 export const CONFIG_KEYS = {
+  leakChannelId: { type: 'channel', default: null, label: 'Salon des publications' },
   embedColor: { type: 'hex', default: '#000000', label: 'Couleur embeds publics' },
   embedColorDark: { type: 'hex', default: '#0a0a0a', label: 'Couleur embeds sombres' },
   footer: { type: 'string', default: 'Alln UTILS', label: 'Footer public', maxLength: 100 },
@@ -57,6 +58,13 @@ export const CONFIG_KEYS = {
     },
     label: 'Paramètres auto-modération',
   },
+  automodEnabled: { type:'bool', default:true, label:'Auto-modération active' },
+  automodImmuneRoles: { type:'roleList', default:[], label:'Rôles exemptés de l’auto-modération' },
+  securityEnabled: { type:'bool', default:true, label:'Protection comptes récents et arrivées actives' },
+  securityJoinRateWindow: { type:'int', default:10, min:2, max:300, label:'Arrivées — fenêtre en secondes' },
+  securityJoinRateCount: { type:'int', default:10, min:2, max:1000, label:'Arrivées — seuil de détection' },
+  securityNewAccountDays: { type:'int', default:7, min:1, max:365, label:'Âge minimum du compte avant liens (jours)' },
+  securityRaidAction: { type:'string', default:'kick', maxLength:4, label:'Action compte récent (kick ou ban)' },
 
   raidTrapChannelId: { type: 'channel', default: null, label: 'Salon piège vocal' },
   raidTrapEnabled: { type: 'bool', default: false, label: 'Piège à raid actif' },
@@ -107,7 +115,7 @@ export function validateConfigValue(key, value) {
 
   if (meta.type === 'int') {
     const number = typeof value === 'number' ? value : Number(String(value ?? '').trim());
-    if (!Number.isInteger(number)) throw new Error('Valeur entière attendue.');
+    if (!Number.isSafeInteger(number)) throw new Error('Valeur entière attendue.');
     if (meta.min !== undefined && number < meta.min) throw new Error(`Minimum autorisé : ${meta.min}.`);
     if (meta.max !== undefined && number > meta.max) throw new Error(`Maximum autorisé : ${meta.max}.`);
     return number;
@@ -121,8 +129,10 @@ export function validateConfigValue(key, value) {
   }
 
   if (meta.type === 'string') {
+    if (typeof value !== 'string') throw new Error('Texte attendu.');
     const text = String(value ?? '');
     if (key === 'statusRoleMatchMode' && !['contains', 'exact', 'startswith'].includes(text)) throw new Error('Mode de correspondance inconnu.');
+    if (key === 'securityRaidAction' && !['kick','ban'].includes(text)) throw new Error('Action attendue : kick ou ban.');
     if (text.length > (meta.maxLength ?? 1000)) {
       throw new Error(`Texte trop long (maximum ${meta.maxLength ?? 1000} caractères).`);
     }
@@ -139,6 +149,7 @@ export function validateConfigValue(key, value) {
   if (meta.type === 'channelList' || meta.type === 'roleList') {
     if (value === null || value === undefined) return [];
     if (!Array.isArray(value)) throw new Error('Liste d’identifiants attendue.');
+    if (value.some(id => typeof id !== 'string')) throw new Error('Les identifiants doivent être des chaînes de caractères.');
     const ids = [...new Set(value.map((id) => String(id)))];
     if (ids.length > (meta.maxItems ?? 100)) throw new Error('Trop d’éléments dans la liste.');
     if (!ids.every((id) => SNOWFLAKE.test(id))) throw new Error('Identifiant Discord invalide dans la liste.');
@@ -149,13 +160,23 @@ export function validateConfigValue(key, value) {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('Objet JSON attendu.');
 
     if (key === 'warnThresholds') {
+      if (Object.keys(value).some(name => !['mute', 'kick', 'ban'].includes(name))) throw new Error('Clé de seuil inconnue.');
       for (const name of ['mute', 'kick', 'ban']) {
-        const number = Number(value[name]);
+        const number = value[name];
         if (!Number.isInteger(number) || number < 1) throw new Error(`Seuil ${name} invalide (entier ≥ 1).`);
       }
+      if (!(value.mute < value.kick && value.kick < value.ban)) throw new Error('Seuils attendus : mute < kick < ban.');
     }
 
     if (key === 'automodSettings') {
+      const schema = { spam: { count: [2,100], window: [2,3600] }, caps: { percent: [1,100], minLength: [1,4000] }, mentions: { max: [1,100] }, links: { minLevel: [0,1000] }, invites: { enabled: 'bool' }, wordlist: { enabled: 'bool' } };
+      for (const [section, settings] of Object.entries(value)) {
+        if (!Object.hasOwn(schema, section) || !settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('Section automod invalide.');
+        for (const [field, setting] of Object.entries(settings)) {
+          const rule = schema[section][field];
+          if (!Object.hasOwn(schema[section], field) || (rule === 'bool' ? typeof setting !== 'boolean' : !Number.isInteger(setting) || setting < rule[0] || setting > rule[1])) throw new Error(`Paramètre automod invalide : ${section}.${field}`);
+        }
+      }
       for (const section of ['spam', 'caps', 'mentions', 'links', 'invites', 'wordlist']) {
         if (value[section] !== undefined && (typeof value[section] !== 'object' || Array.isArray(value[section]))) {
           throw new Error(`Section automod ${section} invalide.`);
@@ -165,12 +186,14 @@ export function validateConfigValue(key, value) {
 
     if (key === 'logEvents') {
       for (const [category, events] of Object.entries(value)) {
+        if (!Object.hasOwn(LOG_DEFAULTS, category)) throw new Error('Catégorie de logs inconnue.');
         if (!events || typeof events !== 'object' || Array.isArray(events)) {
           throw new Error(`Catégorie de logs ${category} invalide.`);
         }
         if (Object.values(events).some((enabled) => typeof enabled !== 'boolean')) {
           throw new Error(`Événement non booléen dans ${category}.`);
         }
+        if (Object.keys(events).some(event => !Object.hasOwn(LOG_DEFAULTS[category], event))) throw new Error('Événement de logs inconnu.');
       }
     }
 
@@ -182,7 +205,7 @@ export function validateConfigValue(key, value) {
       }
     }
 
-    return value;
+    return structuredClone(value);
   }
 
   return value;

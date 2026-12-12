@@ -11,6 +11,8 @@ data/
 bot/data/
 web/dist/
 .vercel/
+test-results/
+playwright-report/
 
 # Logs et fichiers temporaires
 *.log

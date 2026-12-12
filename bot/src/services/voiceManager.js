@@ -1,4 +1,5 @@
 import { ChannelType } from 'discord.js';
+import { assertGuild } from '../scope.js';
 
 /**
  * Rejoint un salon vocal via l'OP4 brut de la gateway.
@@ -6,6 +7,7 @@ import { ChannelType } from 'discord.js';
  * audio n'est envoyé, aucune dépendance @discordjs/voice n'est nécessaire.
  */
 function sendVoiceState(guild, channelId) {
+  assertGuild(guild);
   if (!guild?.shard) throw new Error('shard indisponible');
   return guild.shard.send({
     op: 4,

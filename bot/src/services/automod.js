@@ -1,4 +1,6 @@
 import { PermissionFlagsBits } from 'discord.js';
+import { isAllowedGuild } from '../scope.js';
+import { moderateAutomatically } from './moderationAccess.js';
 import { addWarning, getWordlist } from '../db.js';
 import { getConfig } from '../config.js';
 import { log } from '../logger.js';
@@ -36,7 +38,7 @@ async function warnMember(client, member, reason) {
 }
 
 async function removeAndLog(client, message, type, extraFields = []) {
-  await message.delete().catch(() => null);
+  await message.delete();
   await log(client, 'automod', type, {
     guild: message.guild,
     fields: [
@@ -49,9 +51,10 @@ async function removeAndLog(client, message, type, extraFields = []) {
 }
 
 export async function handleAutomod(client, message) {
-  if (!message.guild || message.author?.bot || message.system) return false;
+  if (!isAllowedGuild(message.guild) || message.author?.bot || message.system) return false;
 
   const config = getConfig();
+  if (!config.automodEnabled) return false;
   const rules = settings();
 
   const member = message.member
@@ -94,9 +97,9 @@ export async function handleAutomod(client, message) {
   if (mentions > Math.max(1, Number(rules.mentions.max) || 5)) {
     await removeAndLog(client, message, 'mentions', [
       { name: 'Mentions', value: String(mentions), inline: true },
-      { name: 'Action', value: 'timeout 10 minutes', inline: true },
+      { name: 'Action demandée', value: 'timeout 10 minutes (résultat dans l’audit)', inline: true },
     ]);
-    await member.timeout(MUTE_MS, 'Automod — mentions massives').catch(() => null);
+    await moderateAutomatically(member, 'mute', 'Automod — mentions massives', { duration: MUTE_MS });
     return true;
   }
 
@@ -125,9 +128,9 @@ export async function handleAutomod(client, message) {
     spamTracker.delete(member.id);
     await removeAndLog(client, message, 'spam', [
       { name: 'Messages', value: `${history.length} en ${Math.round(windowMs / 1000)}s`, inline: true },
-      { name: 'Action', value: 'timeout 10 minutes', inline: true },
+      { name: 'Action demandée', value: 'timeout 10 minutes (résultat dans l’audit)', inline: true },
     ]);
-    await member.timeout(MUTE_MS, 'Automod — spam').catch(() => null);
+    await moderateAutomatically(member, 'mute', 'Automod — spam', { duration: MUTE_MS });
     return true;
   }
 

@@ -1,1 +1,1 @@
-module.exports = { apps: [{ name: 'alln-leak', cwd: __dirname, script: 'src/index.js', instances: 1, autorestart: true, restart_delay: 5000, max_memory_restart: '512M', env: { NODE_ENV: 'production' } }] };
+module.exports = { apps: [{ name: 'alln-leak', cwd: __dirname, script: 'src/index.js', instances: 1, exec_mode: 'fork', autorestart: true, restart_delay: 5000, kill_timeout: 12000, min_uptime: 10000, max_restarts: 10, time: true, max_memory_restart: '512M', env: { NODE_ENV: 'production' } }] };

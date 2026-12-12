@@ -1,4 +1,5 @@
 import { getConfig, saveConfig } from './config.js';
+import { isAllowedGuild } from './scope.js';
 import { LOG_DEFAULTS, LOG_TITLES } from './logDefaults.js';
 import { buildEmbed } from './embeds.js';
 import { readStore } from './store.js';
@@ -120,7 +121,7 @@ export async function log(client, category, event, payload = {}) {
     if (!isLogEnabled(category, event)) return null;
 
     const guild = payload.guild ?? null;
-    if (!guild) return null;
+    if (!isAllowedGuild(guild)) return null;
 
     const config = getConfig();
     const channelId = payload.channelIdOverride ?? resolveChannelId(category, event);
@@ -151,7 +152,7 @@ export async function log(client, category, event, payload = {}) {
 }
 
 export async function sendToChannel(guild, channelId, payload) {
-  if (!guild || !channelId) return null;
+  if (!isAllowedGuild(guild) || !channelId) return null;
   try {
     const channel = await guild.channels.fetch(channelId).catch(() => null);
     if (!channel?.isTextBased()) return null;

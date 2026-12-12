@@ -16,6 +16,7 @@ function makeMember({ bot = false } = {}) {
     displayName: 'Test',
     user: { id: MEMBER_ID, username: 'testuser', tag: 'testuser#0001', bot },
     guild: {
+      id: '123456789012345660',
       name: 'Serveur Test',
       memberCount: 42,
       channels: { fetch: async () => null },

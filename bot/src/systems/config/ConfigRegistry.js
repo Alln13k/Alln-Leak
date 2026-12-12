@@ -21,7 +21,7 @@ export const CONFIG_CATEGORIES = [
     label: 'Notifications',
     emoji: '🔔',
     description: 'Bienvenue en texte brut et suggestions.',
-    keys: ['welcomeChannelId', 'welcomeEnabled', 'welcomeMessage', 'suggestionsChannelId'],
+    keys: ['welcomeChannelId', 'welcomeEnabled', 'welcomeMessage', 'suggestionsChannelId', 'leakChannelId'],
   },
   {
     id: 'roles',
@@ -56,7 +56,7 @@ export const CONFIG_CATEGORIES = [
     label: 'Auto-modération',
     emoji: '🤖',
     description: 'Spam, caps, mentions, liens et invitations.',
-    keys: ['automodSettings'],
+    keys: ['automodSettings', 'automodEnabled', 'automodImmuneRoles'],
   },
   {
     id: 'antiraid',
@@ -70,6 +70,7 @@ export const CONFIG_CATEGORIES = [
       'raidTrapWhitelist',
       'raidModeEnabled',
       'raidModeLockedChannels',
+      'securityEnabled', 'securityJoinRateWindow', 'securityJoinRateCount', 'securityNewAccountDays', 'securityRaidAction',
     ],
   },
   {
@@ -103,6 +104,7 @@ export const CONFIG_CATEGORIES = [
 ];
 
 export const CHANNEL_TYPES = {
+  leakChannelId: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
   logChannelId: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
   welcomeChannelId: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
   suggestionsChannelId: [ChannelType.GuildText, ChannelType.GuildAnnouncement],

@@ -6,6 +6,7 @@ import {
 import { buildEmbed } from '../embeds.js';
 import { log } from '../logger.js';
 import { requireStaff } from '../permissions.js';
+import { requireChannelPermission } from '../services/moderationAccess.js';
 
 export default {
   category: 'Modération',
@@ -19,8 +20,10 @@ export default {
 
   async execute(interaction) {
     if (!(await requireStaff(interaction))) return;
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    if (!await requireChannelPermission(interaction, PermissionFlagsBits.ManageMessages)) return;
     const nombre = interaction.options.getInteger('nombre', true);
-    const deleted = await interaction.channel.bulkDelete(nombre, true).catch(() => null);
+    const deleted = await interaction.channel.bulkDelete(nombre, true);
     const count = deleted ? deleted.size : 0;
 
     await log(interaction.client, 'moderation', 'clear', {
@@ -32,9 +35,8 @@ export default {
       ],
     });
 
-    return interaction.reply({
+    return interaction.editReply({
       embeds: [buildEmbed({ dark: true, title: 'Clear', description: `${count} message(s) supprimé(s).` })],
-      flags: MessageFlags.Ephemeral,
     });
   },
 };

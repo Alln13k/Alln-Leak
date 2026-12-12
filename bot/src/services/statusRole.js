@@ -1,4 +1,6 @@
-import { Events } from 'discord.js';
+import { Events, PermissionFlagsBits } from 'discord.js';
+import { isAllowedGuild, allowedGuilds } from '../scope.js';
+import { getRules } from './roleRules.js';
 import { getConfig, onConfigChange } from '../config.js';
 import { log } from '../logger.js';
 
@@ -89,7 +91,7 @@ async function roleIsAssignable(client, guild, roleId) {
     );
     return false;
   }
-  if (role.id === guild.roles.everyone.id || role.managed) {
+  if (role.id === guild.roles.everyone.id || role.managed || role.permissions?.has(PermissionFlagsBits.Administrator)) {
     reportIssue(
       client,
       guild,
@@ -120,6 +122,8 @@ async function roleIsAssignable(client, guild, roleId) {
 }
 
 async function applyRole(client, member, state, config) {
+  if (!isAllowedGuild(member?.guild)) return;
+  if (getRules().some(rule => rule.enabled && rule.roleId === config.roleId)) return;
   if (!member || !config.roleId || !isEligible(member, config)) return;
 
   const shouldHave = matches(state, config);
@@ -178,6 +182,7 @@ export async function applyForMember(client, member, presenceOverride = null) {
 }
 
 export async function reconcileAll(client, guild) {
+  if (!isAllowedGuild(guild)) return;
   const config = settings();
   if (!config.enabled || !config.text || !config.roleId) return;
   if (!guild.roles.cache.has(config.roleId)) {
@@ -253,13 +258,13 @@ export function startStatusRoleService(client) {
 
   const intervalMs = settings().sweepSeconds * 1000;
   sweepTimer = setInterval(() => {
-    for (const guild of client.guilds.cache.values()) {
+    for (const guild of allowedGuilds(client)) {
       reconcileAll(client, guild).catch((err) => console.error(`[alln-utils] statusRole sweep: ${err.message}`));
     }
   }, intervalMs);
 
   // Premier passage immédiat : les présences sont déjà en cache au ready.
-  for (const guild of client.guilds.cache.values()) {
+  for (const guild of allowedGuilds(client)) {
     reconcileAll(client, guild).catch(() => null);
   }
 

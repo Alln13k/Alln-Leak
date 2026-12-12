@@ -25,7 +25,8 @@ function makeMessage({ content = 'raid', channelId = CHANNEL_ID, whitelisted = f
 
   const member = {
     id: '123456789012345680',
-    roles: { cache: roles },
+    roles: { cache: roles, highest:{position:1} },
+    permissions:{has:()=>false},
     kickable: true,
     kick: async (reason) => { calls.kicked.push(reason); },
   };
@@ -41,12 +42,15 @@ function makeMessage({ content = 'raid', channelId = CHANNEL_ID, whitelisted = f
   };
   const guild = {
     id: '123456789012345660',
+    ownerId:'owner',
     channels: { cache: new Collection([[CHANNEL_ID, textChannel]]), fetch: async () => null },
     members: {
+      fetchMe:async()=>({id:'bot',permissions:{has:()=>true},roles:{highest:{comparePositionTo:()=>1}}}),
       fetch: async () => member,
       ban: async () => { throw new Error('ban ne doit pas être appelé'); },
     },
   };
+  member.guild = guild;
   const message = {
     id: '123456789012345690',
     guild,

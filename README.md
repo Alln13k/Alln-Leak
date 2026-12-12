@@ -1,410 +1,236 @@
-# Alln-Leak
+# ALLN LEAK
 
-## Intervention suivante — commandes personnalisées et configuration web
+Le .vercelignore racine exclut explicitement bot/, tests, données et .env des
+envois CLI. Déployer depuis la racine avec --project alln-leak-panel ; depuis
+web/, le Root Directory configuré produirait un chemin web/web incorrect.
 
-Ajout de `bot/src/commands/action.js` et
-`bot/src/services/customCommands.js`. Les commandes sont des réponses textuelles
-exécutées par `/action nom:...`, sans évaluation de code. Accès everyone/staff/admin,
-activation, réponse publique/éphémère et variables `{user}` / `{server}`.
-Le panel les stocke via `/api/commands` ; aucun redéploiement nécessaire après édition.
-Exécuter `npm run deploy` une fois pour enregistrer la nouvelle commande `/action`.
+Le manifeste d’envoi est contrôlé avant déploiement : aucune donnée .omx, aucun
+bot et aucun .env ; web/package.json est conservé explicitement pour le build.
 
-Ajout de `bot/src/services/panelConfig.js` : paramètres exposés avec leurs métadonnées,
-validation des salons/rôles sur la guilde et synchronisation via le service config.
-Ajout de `bot/src/services/audit.js` : 200 dernières mutations web réussies, sans corps
-de requête ni secrets, avec acteur partagé `panel-admin`. Les routes sont accessibles
-uniquement après authentification. Le proxy Vercel accepte commands/config.
-L'interface et les tests associés sont complétés dans cette intervention.
+Guides de déploiement : [Oracle Free et PM2](docs/ORACLE.md),
+[Vercel et variables serveur](docs/VERCEL.md). La passe visuelle conserve les
+contrats métier ; l’intensité zéro est acceptée pour désactiver tilt/magnétisme.
 
-Le panel comporte les formulaires de commandes, la configuration et le journal
-d'activité. Ajout de `bot/src/services/moderationAccess.js`, utilisé par ban/kick/
-mute/unmute : permissions réelles Discord de l'opérateur et du bot, hiérarchie,
-protection propriétaire/bot/soi-même, refus timeout administrateur. Les réponses
-sont différées avant les appels réseau. `saveConfig` valide désormais chaque
-champ avant mutation et rejette les clés inconnues, même hors panel.
+Design et réglage des effets : [Liquid Glass](docs/DESIGN.md).
 
-Interface raccordée : création/édition/suppression de commandes, modification et
-activation/désactivation des règles, champs de configuration générés depuis le
-schéma du bot, état connecté et 30 dernières entrées du journal. Pour modifier
-une commande conserver son nom ; pour modifier une règle conserver son rôle
-cible. Un changement de nom ou de rôle crée une entrée distincte, supprimer
-l'ancienne si nécessaire. Déconnexion : clé et état effacés de la mémoire/UI.
+Preuves et limites des contrôles : [Vérification](docs/VERIFICATION.md).
+Captures : [desktop](docs/screenshots/panel-desktop.png),
+[mobile](docs/screenshots/panel-mobile.png).
 
-Tests ajoutés : `bot/tests/admin.test.js` (permissions, hiérarchie, réponses
-personnalisées, configuration atomique et fichier vide), `bot/tests/webProxy.test.js`
-(authentification et routage du proxy). Le test API vérifie aussi commands/config,
-l'absence de fuite du secret et les changements invalides sans écriture partielle.
-Un fichier JSON vide est désormais une corruption bloquante ; la lecture de la
-configuration n'écrit plus les valeurs par défaut par-dessus les données.
+Monorepo du bot Discord et du catalogue/panel web. **Seul `web/` est déployé sur
+Vercel.** Le bot est prévu pour un processus permanent sur Oracle Free ; son
+installation sur le VPS sera réalisée ensuite par l’administrateur.
 
-Incident de validation : le premier lancement de `admin.test.js` importait le
-stockage trop tôt. Il a écrit `footer: Conservé` dans la configuration locale,
-créé une commande de test `guide` et un fichier `broken.json` vide. L'ordre des
-imports a été corrigé pour choisir le stockage temporaire avant les modules.
-Le footer est rétabli à la valeur par défaut `Alln UTILS` ; sa valeur antérieure
-exacte n'avait pas été sauvegardée et reste à vérifier par l'administrateur.
-La configuration obtenue avant cette remise à défaut est sauvegardée localement
-dans `bot/backups/test-recovery-config.json`. Les fichiers purement issus du
-test sont retirés après vérification de leur contenu. Aucun autre paramètre
-de la configuration n'est volontairement modifié par cette récupération.
+## État de livraison
 
-`npm run check` utilise maintenant `bot/scripts/check-isolated.mjs` : copie des
-sources/scripts dans `bot/tmp/check-*`, stockage temporaire et nettoyage garanti.
-Les six contrôles historiques sont exécutés dans cette copie, avec les dépendances
-résolues depuis les dossiers parents. Ne pas lancer les anciens scripts directement
-contre les données d'un bot actif. Aucun changement de variable d'environnement
-nécessaire pour les nouvelles fonctions. `npm test` exécute les tests métier/API.
+- Dépôt : https://github.com/Alln13k/Alln-Leak, branche `main` ; premier bloc poussé
+  au commit `ee205eb`. Les évolutions suivantes sont en cours de validation.
+- Vercel : projet `alln-leak-panel`, équipe `mrfayzlis-projects`, lié au dépôt,
+  root `web`, framework Other, build `npm run build`, sortie `dist`, Node 22.x.
+- Secrets BOT_API_SECRET et PANEL_ADMIN_KEY générés/conservés localement dans les
+  fichiers ignorés et configurés comme secrets de production Vercel après
+  autorisation explicite. Aucune valeur n’est imprimée dans les logs.
+- BOT_API_URL sera configuré après l’installation du bot et du HTTPS sur le VPS.
+  Le panel affiche l’indisponibilité réelle tant que ce raccordement manque.
+- Tests actuels : 11 tests bot/API/proxy, six contrôles historiques et trois parcours
+  Chromium réussis, avec refonte visuelle Liquid Glass et modes desktop/mobile.
 
-Les sections ci-dessous décrivent les étapes précédentes ; les fonctionnalités
-commands/config/audit indiquées comme absentes dans leur historique sont désormais
-implémentées comme décrit dans cette section.
-
-Le contrôle des composants vérifie désormais la présence des commandes attendues
-et l'absence de doublons, au lieu d'imposer l'ancien nombre fixe de 25 commandes.
-Validation de cette intervention : huit tests métier/API/proxy, build web et
-contrôles historiques exécutés en copie isolée. Aucun appel Discord réel ni
-déploiement distant ; l'interface n'a pas encore été vérifiée dans un navigateur.
-
-## Alln-Leak — intervention du 12 décembre 2026, première tranche codée
-
-Cette section remplace les chemins de lancement des sections historiques ci-dessous.
-Le dépôt est désormais séparé en `bot/` (Node/discord.js, VPS permanent) et `web/`
-(panel HTML/JS avec fonction Node Vercel). Aucun déploiement distant n'a été effectué.
-Le remote local `origin` pointe maintenant vers
-`https://github.com/Alln13k/Alln-Leak.git`, après vérification du dépôt cible vide.
-Les fichiers sont locaux, sans commit ni push pendant cette intervention.
-
-### Arborescence et état réel
+## Arborescence
 
 ```text
-package.json                   Raccourcis start/deploy/check/test/build
-README.md                      Passation et historique
-bot/package*.json              Dépendances et verrouillage du bot conservés
-bot/.env.example               Environnement bot et API
-bot/ecosystem.config.cjs        PM2, une seule instance
-bot/src/                       Code existant déplacé, commandes et services
-bot/src/api.js                 API privée state/leaks/rules
-bot/src/commands/leak.js        Commande create/edit/archive/delete/search
-bot/src/services/leaks.js      Validation, stockage et synchronisation Discord
-bot/src/services/roleRules.js  Règles customStatus/activity/status/tag/role/boost
-bot/src/store.js               Stockage JSON, répertoire configurable
-bot/tests/services.test.js     Validation des publications et règles
-bot/tests/api.test.js          Authentification et persistance API en stockage temporaire
-bot/scripts/                   Contrôles historiques (touchent parfois data/)
-bot/data/                      Données existantes déplacées si présentes, hors Git
-web/package.json               Build indépendant sans dépendances externes
-web/build.mjs                  Génère dist à partir de public
-web/public/                    Formulaires, aperçu, liste/recherche et règles
-web/api/control.js             Proxy authentifié vers le VPS, secret bot côté serveur
-web/vercel.json                Build, sortie, en-têtes de sécurité
-web/.env.example               Variables serveur Vercel
+bot/
+  src/index.js                 Environnement, signaux et erreurs fatales
+  src/application.js           Composition client, interactions et services
+  src/environment.js           Chargement bot/.env indépendant du cwd
+  src/scope.js                 Isolation stricte par GUILD_ID
+  src/commands/                27 commandes, dont /leak et /action
+  src/handlers/                Boutons, formulaires, menus et chargement
+  src/services/leaks.js         Publications et synchronisation Discord
+  src/services/roleRules.js     Six conditions automatiques et réconciliation
+  src/services/customCommands.js Réponses textuelles avec contrôle d’accès
+  src/services/panelConfig.js   Configuration partagée et validation Discord
+  src/services/moderationAccess.js Permissions, hiérarchie et sanctions
+  src/services/audit.js         Journal borné sans secrets ni corps de requête
+  src/services/                Accueil, compteur, automod, sécurité et vérification
+  src/systems/config/          Assistant Discord /config
+  src/api.js                   API privée du VPS
+  src/config.js                Métadonnées et validation centralisées
+  src/store.js                 Stockage JSON atomique, corruption bloquante
+  src/db.js                    Données des modules historiques
+  src/logger.js                Acheminement des logs Discord
+  scripts/check-isolated.mjs   Contrôles dans une copie temporaire
+  scripts/                    Contrôles historiques
+  tests/                      Tests isolés bot/API/runtime/rôles/proxy
+  ecosystem.config.cjs        PM2, une instance, arrêt 12 s
+  .env.example               Modèle de configuration VPS
+web/
+  public/index.html           Catalogue public
+  public/catalog.js          Recherche, catégories, tags et pagination
+  public/admin.html          Panel administrateur
+  public/app.js              Formulaires et interactions d’administration
+  public/style.css           Styles responsive partagés
+  public/glass.css           Identité Liquid Glass et variables d’effets
+  public/effects.js          Animations, confirmations et accessibilité
+  public/fonts/              Polices WOFF2 locales et licences
+  api/control.js             Proxy privé authentifié
+  api/catalog.js             Façade publique filtrée
+  lib/upstream.js            Validation HTTPS de la destination
+  server.mjs                 Serveur local utilisant les vrais handlers
+  build.mjs                  Génération de dist/
+  vercel.json                Build et en-têtes de sécurité
+  .env.example               Modèle des variables Vercel
+scripts/prepare-secrets.mjs   Préparation des secrets sans affichage
+tests/e2e/                   Vraies API, stockage temporaire et Discord simulé
+playwright.config.js         Parcours Chromium
+.github/workflows/ci.yml      Vérifications Linux/Node 22
+docs/HISTORY.md              Historique des interventions précédentes
 ```
 
-Codé : publications avec titre, description, catégorie, tags et lien HTTPS,
-édition, archivage visuel et suppression du message ; panneau CRUD avec aperçu ;
-règles de rôles ajoutables/supprimables via le panel. Pas d'upload local : publier
-un lien HTTPS vers le fichier. Les anciens modules restent disponibles.
-Le catalogue des commandes reste celui de `bot/src/commands` ; la création de
-commandes personnalisées, la configuration globale depuis le panel, les logs web
-et le workflow de validation éditoriale restent à implémenter.
+## Fonctionnalités
 
-Les règles sont synchronisées au démarrage, aux événements membre/présence/user
-et toutes les cinq minutes, séquentiellement. Le tag est lu par REST via
-`primary_guild.identity_enabled` et `identity_guild_id` ; un champ absent est
-inconnu et ne déclenche pas de retrait. Une présence indisponible est également
-ignorée. Le temps réel du tag dépend des données fournies par Discord.
-Une règle désactivée/supprimée laisse les rôles déjà attribués. Ne pas cibler un
-rôle déjà piloté par l'ancien service statusRole ; celui-ci est conservé.
-Les rôles cibles sont gérés intégralement par leur règle (y compris les retraits).
+Publications : création/édition, catégories, tags, lien HTTPS, aperçu Discord,
+recherche, archivage/restauration et suppression. Visibilité `members` par défaut ;
+seules les publications `public` non archivées apparaissent sur le site.
 
-### Installation et environnement
+Rôles : statut personnalisé, nom d’activité, présence, tag de guilde, rôle source
+ou boost ; contrôle au démarrage, aux événements et toutes les cinq minutes.
+Les données absentes ne retirent pas les rôles. Le tag nécessite une lecture REST
+avec cache de 60 s ; Discord ne garantit pas sa notification en temps réel.
+Une règle désactivée/supprimée conserve les rôles attribués. Chaque rôle cible doit
+être indépendant et attribuable. Les règles actives du panel ont priorité sur
+l’ancien watcher de statut pour un même rôle cible.
+
+Commandes personnalisées : `/action nom:...`, réponses textuelles, variables
+`{user}` et `{server}`, accès everyone/staff/admin, activation et réponse éphémère.
+Aucun code utilisateur n’est exécuté. Les modules historiques utiles restent présents.
+
+Configuration et audit : contrôles de types, salons/rôles de la guilde, paramètres
+partagés entre Discord et le panel, 200 derniers événements sans contenu sensible.
+Authentification par clé administrateur partagée gardée en mémoire du navigateur.
+
+## Installation locale
+
+Node 22 et npm :
 
 ```sh
+npm ci
 npm --prefix bot ci
 cp bot/.env.example bot/.env
+cp web/.env.example web/.env.local
+node scripts/prepare-secrets.mjs
 npm run build
 npm test
-npm run deploy
-npm start
-```
-
-Sous PowerShell remplacer `cp` par `Copy-Item`. Lancer via les commandes racine,
-qui fixent le répertoire du bot. L'ancien `.env` racine, s'il existe, doit être
-copié localement vers `bot/.env` ; ne jamais le committer. Les dépendances racine
-préexistantes peuvent rester localement, l'installation de référence est `bot/`.
-
-Bot : `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID`, `LEAK_CHANNEL_ID` ; intents membres,
-présences et contenu des messages à activer. `BOT_API_SECRET` (au moins 32 caractères,
-64 aléatoires recommandés) active l'API ; `BOT_API_HOST=127.0.0.1`,
-`BOT_API_PORT=3001`, `BOT_DATA_DIR` facultatif. Une seule guilde est prise en charge.
-
-Web : `BOT_API_URL=https://bot.example.com`, même `BOT_API_SECRET` que le VPS,
-et `PANEL_ADMIN_KEY` distinct, aléatoire, au moins 32 caractères. Aucun préfixe
-public. La clé du panel est saisie par l'administrateur et gardée uniquement en
-mémoire du navigateur. Il s'agit d'une authentification administrateur partagée,
-pas encore d'OAuth Discord ni d'une gestion de comptes individuels.
-Générer chaque secret séparément : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-
-### VPS Oracle et Vercel
-
-Sur le VPS : Node 22+, installer avec `npm --prefix bot ci`, configurer `bot/.env`,
-puis `pm2 start bot/ecosystem.config.cjs`, `pm2 save`, `pm2 startup` et exécuter
-la commande de démarrage système indiquée par PM2. Sauvegarder `bot/data/` ou le
-répertoire configuré avant chaque mise à jour ; ne lancer qu'une instance.
-Discord.js assure la reconnexion Gateway ; PM2 relance les sorties du processus.
-Le démarrage du bot ferme les nouvelles règles et l'API lors de SIGINT/SIGTERM.
-
-Exposer l'API uniquement via un reverse proxy HTTPS (exemple Caddy) :
-
-```text
-bot.example.com {
-  reverse_proxy 127.0.0.1:3001
-}
-```
-
-Configurer DNS et ingress Oracle/pare-feu pour 443 (et 80 pour certificat),
-garder 3001 privé. Ajouter une limite de requêtes au proxy avant exposition publique.
-
-Vercel : importer `Alln13k/Alln-Leak`, choisir Root Directory **web**, framework
-**Other**, build `npm run build`, output `dist`, Node 22+. Définir les trois
-variables web pour l'environnement ciblé, puis déployer. Les fonctions `api/`
-restent côté serveur. Le bot permanent ne tourne pas sur Vercel. Sans domaine
-HTTPS joignable pour le VPS, le build réussit mais les actions du panel échouent.
-Aucun outil Vercel n'étant disponible dans cette session, le projet n'a pas été créé.
-
-### Changelog, limites et suite
-
-- Déplacement du bot et de ses données présentes dans `bot/`, ajout du panel `web/`.
-- Ajout du service publications, commande `/leak`, règles de rôles et API authentifiée.
-- Refus des interactions/message/member join des autres guildes dans le routeur principal.
-- Suppression des faux succès ban/mute/unmute ; mute par défaut 60 minutes et borne 28 jours.
-- Lecture JSON corrompue désormais bloquante ; cache config publié après écriture.
-- Validation stricte des booléens ; la validation globale de saveConfig reste à finir.
-- Stockage JSON conservé pour cette tranche : une instance, pas de transaction entre
-  Discord et le disque ; une panne disque après envoi peut créer un message non suivi.
-- Restent : permissions de modération/hiérarchie complètes, transactions/outbox,
-  migration SQL, OAuth2 et audit nominatif, rate limiting, commandes personnalisées,
-  upload, pagination, validation éditoriale, tests Discord et déploiement réel.
-- Les anciens services ne sont pas tous filtrés par GUILD_ID : installer le bot
-  uniquement sur la guilde prévue tant que leur refonte n'est pas terminée.
-- Vérification de cette tranche : build web réussi, tests métier et API isolée,
-  26/26 définitions de commandes valides, syntaxe de 64 fichiers JS validée.
-  Aucun test connecté à Discord ni publication distante effectué. Les scripts
-  historiques qui touchent les données n'ont pas été exécutés.
-- GitHub confirme que Alln13k/Alln-Leak existe, est public et vide à cette étape.
-  La configuration .env racine existante a été copiée vers bot/.env si ce fichier
-  était absent, sans affichage des secrets.
-
-Sources API : https://github.com/discord/discord-api-docs/blob/main/developers/resources/user.mdx
-et https://discord.js.org/docs/packages/discord.js/main/User%3AClass.
-
-## Passation — audit initial du 12 décembre 2026
-
-État : analyse initiale et proposition d'architecture, sans modification du code métier.
-Le bot existe ; le panel web n'est pas encore implémenté. Cet audit n'est pas une
-certification exhaustive de toutes les commandes ni un test sur un serveur Discord.
-
-### Vue d'ensemble et arborescence actuelle
-
-```text
-index.js                 Entrée de compatibilité vers src/index.js
-start.bat                Installation et démarrage Windows
-package.json             Node >=20, modules ESM, discord.js et dotenv
-package-lock.json        Versions verrouillées
-.env.example             DISCORD_TOKEN, CLIENT_ID, GUILD_ID
-.gitignore               Exclusion des secrets, données et dépendances
-deploy-commands.js       Enregistrement des commandes sur GUILD_ID
-README.md                Installation, fonctionnement et passation
-scripts/check*           Contrôles commandes, composants et services
-src/index.js             Client Discord, routage, événements et démarrage
-src/commands/            Commandes slash de modération et utilitaires
-src/handlers/            Chargement, boutons, menus et formulaires
-src/services/            Automod, sécurité, accueil, rôles, vocal, compteur
-src/systems/config/      Registre, rendu, sessions et interactions /config
-src/config.js            Métadonnées, validation, cache et notifications
-src/store.js             Lecture et remplacement atomique de fichiers JSON
-src/db.js                Accès aux tickets, sanctions et autres données
-src/permissions.js       Contrôles administrateur, staff et staff tickets
-src/respond.js           Réponses et erreurs d'interaction
-src/logger.js            Acheminement des logs Discord
-src/logDefaults.js       Catalogue des événements journalisables
-src/embeds.js             Présentation des messages
-src/*Ui.js               Interfaces Discord tickets, aide et suggestions
-src/ticketForms.js       Formulaires de tickets
-src/ticketClose.js       Fermeture et transcription des tickets
-src/warnSystem.js        Sanctions selon les avertissements
-src/raidmode.js          Verrouillage lié au mode raid
-data/                    Données runtime locales, ignorées par Git
-```
-
-Fonctionnalités présentes dans les sources : modération, avertissements, notes,
-blacklist, tickets, suggestions, sondages, giveaways, règles, logs, anti-raid,
-automod, accueil, autorôle, rôle lié au statut et compteur de membres.
-Les paramètres sont définis par `CONFIG_KEYS` dans `src/config.js` : salons,
-rôles, seuils, messages, couleurs, activation de services et événements de logs.
-Leur présence dans les sources ne garantit pas leur validation en conditions réelles.
-
-### Ce qu'il faut conserver
-
-- Stack Node.js ESM et commandes séparées avec contrat `data` / `execute`.
-- Routeur d'interactions centralisé et helpers de réponse.
-- Métadonnées de configuration, notifications de changement et contrôle admin.
-- Écriture JSON par fichier temporaire puis renommage.
-- Scripts de vérification existants, à isoler des données de production.
-
-### Défauts confirmés par lecture du code
-
-1. **Haute priorité — faux succès de modération.** `commands/ban.js`,
-   `mute.js` et `unmute.js` absorbent les erreurs Discord avant d'annoncer
-   une réussite. Propager les échecs et ne journaliser le succès qu'après confirmation.
-2. **Haute priorité — stockage en erreur.** `readStore` renvoie un fallback
-   après une erreur de lecture ou de parsing. Une écriture ultérieure peut
-   remplacer les données originales ; `getConfig` écrit dès son initialisation.
-   Distinguer fichier absent, corruption et accès refusé ; arrêter les mutations
-   en cas de corruption et prévoir sauvegarde/restauration.
-3. **Haute priorité — isolation serveur absente.** Configuration globale et
-   avertissements indexés par utilisateur sans guilde. Le routeur ne filtre pas
-   `GUILD_ID`. Le déploiement limité à une guilde ne constitue pas un contrôle
-   runtime. Imposer une guilde unique ou isoler toutes les données par guilde.
-4. **Validation incomplète.** `Boolean('false')` vaut vrai ; `saveConfig`
-   contourne `validateConfigValue`. Les paramètres automod imbriqués ne sont
-   que partiellement validés. Centraliser une validation stricte avant écriture.
-5. **Mute sans durée incohérent.** La commande transmet `null` et journalise
-   « Permanent ». Définir une durée explicite valide et tester ce comportement.
-6. **Permissions à renforcer.** La modération utilise le rôle staff global ;
-   ajouter une politique explicite par action et les contrôles de hiérarchie
-   de l'opérateur et du bot avant toute sanction.
-7. **Cycle de vie incomplet.** `src/index.js` journalise `uncaughtException`
-   mais poursuit l'exécution ; aucun arrêt SIGINT/SIGTERM centralisé trouvé.
-8. **Tests non isolés.** Certains scripts sauvegardent puis modifient les JSON
-   de `data/` avant restauration : ne pas les lancer contre un bot actif.
-9. **Chargement fragile.** Les chemins des commandes dépendent de `process.cwd()`
-   dans le chargeur et le déploiement ; utiliser des URLs relatives au module.
-
-### Architecture proposée avant refactorisation
-
-Conserver les commandes existantes et migrer progressivement :
-
-```text
-src/app/                 Composition, environnement, démarrage et arrêt
-src/discord/events/      Adaptateurs des événements Discord
-src/commands/            Adaptateurs fins des commandes existantes
-src/services/            Règles métier partagées entre Discord et le panel
-src/config/              Schémas stricts et service de configuration
-src/storage/             Repositories, migrations et sauvegardes
-src/web/                 Serveur HTTP, authentification et API
-src/web/public/          Interface du panel
-tests/                   Tests isolés et scénarios de régression
-```
-
-Première cible : un processus hébergeant le bot et le panel, avec un service
-de configuration commun ; éviter deux caches indépendants écrivant les mêmes
-JSON. Prévoir SQLite transactionnel et une migration sauvegardée des JSON,
-avec clés de guilde explicites. Le choix du pilote reste à vérifier avant ajout.
-
-Le panel prévu utilisera OAuth2 Discord côté serveur, sessions expirantes,
-cookies HttpOnly/Secure en production, protection CSRF et vérification des
-droits de guilde côté serveur à chaque mutation. Il exposera modules, salons,
-rôles, paramètres, état et logs paginés avec rétention et masquage des secrets.
-Le navigateur ne recevra jamais le token du bot. Ce sont des exigences de
-conception, pas des fonctionnalités déjà livrées.
-
-### Installation et validation à cette étape
-
-Les instructions existantes ci-dessous restent applicables : `npm ci`, copier
-`.env.example` vers `.env`, renseigner les trois variables, `npm run deploy`,
-puis `npm start`. Sous PowerShell : `Copy-Item .env.example .env`.
-Aucune variable ni commande de lancement du panel n'existe encore.
-
-Validation de cette intervention : inventaire des fichiers, lecture ciblée
-des points d'entrée, stockage, configuration, permissions et modération,
-recherche transversale des erreurs absorbées et contrôles de guilde.
-Pas de connexion Discord, pas de déploiement, pas de lecture du token réel,
-pas d'exécution des scripts touchant `data/`, pas d'audit des vulnérabilités
-des versions verrouillées à ce stade.
-
-### Changelog et suite
-
-- 2026-12-12 : ajout de cette passation ; aucun changement métier.
-- Décision : conserver les composants utiles et refactoriser par étapes.
-- À terminer : revue détaillée de chaque commande/service et des dépendances,
-  tests isolés, corrections prioritaires et politique mono/multiguilde.
-- Ensuite : stockage transactionnel, extraction des événements, panel sécurisé,
-  tests d'accès et synchronisation, documentation de lancement et validation
-  sur une guilde de test avant utilisation réelle.
-
-Bot Discord utilitaire en Node.js / discord.js v14.
-
-## Prérequis
-
-- Node.js 20 ou plus
-- Un bot Discord avec les intents privilégiés activés :
-  - `Server Members Intent`
-  - `Message Content Intent`
-  - `Presence Intent`
-
-## Installation
-
-```bash
-npm ci
-cp .env.example .env
-```
-
-Remplis `.env` :
-
-```env
-DISCORD_TOKEN=ton_token
-CLIENT_ID=ton_client_id
-GUILD_ID=ton_guild_id
-```
-
-Démarre le bot :
-
-```bash
-npm start
-```
-
-Si ton hébergeur lance directement `node index.js`, un fichier `index.js` à la racine redirige vers `src/index.js`.
-
-Enregistre les slash commands sur la guilde :
-
-```bash
-npm run deploy
-```
-
-## Configuration
-
-L’assistant universel parcourt toutes les clés une par une avec possibilité de passer :
-
-```text
-/config wizard
-```
-
-Boutons disponibles à chaque étape : **Modifier**, **Passer**, **Passer tout**.
-
-## Données
-
-Le dossier `data/` est ignoré par Git : il contient la configuration et les données runtime (warns, tickets, giveaways, etc.).
-
-Garde-le persistant sur l’hébergeur et ne l’écrase pas lors d’une mise à jour.
-
-## Mise à jour
-
-```bash
-git pull
-npm ci
-pm2 restart alln-utils
-```
-
-Si les slash commands ont changé :
-
-```bash
-npm run deploy
-```
-
-## Vérifications
-
-```bash
-node --check src/index.js
 npm run check
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Sous PowerShell, `Copy-Item` remplace `cp`. Renseigner les identifiants Discord
+réels avant `npm run deploy` puis `npm start`. Ne pas remplacer un `.env` existant.
+`npm run dev` sert le site à http://127.0.0.1:4173. Pour une API locale, utiliser
+BOT_API_URL=http://127.0.0.1:3001 et BOT_API_ALLOW_LOCAL_HTTP=true dans .env.local ;
+cette exception est refusée en production.
+
+## Environnement et sécurité
+
+Bot : DISCORD_TOKEN, CLIENT_ID, GUILD_ID, LEAK_CHANNEL_ID ; BOT_API_SECRET active
+l’API ; BOT_API_HOST=127.0.0.1, BOT_API_PORT=3001, BOT_DATA_DIR facultatif.
+Intents membres, présences et contenu des messages à activer dans Discord.
+Le rôle du bot doit être au-dessus de ses rôles cibles. Ne pas lui donner un token
+utilisateur. Aucun secret n’est versionné.
+
+Web/Vercel : BOT_API_URL (HTTPS du VPS), BOT_API_SECRET identique au bot et
+PANEL_ADMIN_KEY distinct. La clé du panel est dans le fichier local ignoré
+`web/.env.local` ; ne jamais la partager dans Git ou une capture.
+
+Stockage : une seule instance PM2. Sauvegarder bot/data/ ou BOT_DATA_DIR. Les JSON
+vides/corrompus bloquent les lectures au lieu d’être écrasés par des defaults.
+Discord et le disque ne constituent pas une transaction distribuée : vérifier
+les logs et le message si une panne disque intervient pendant une publication.
+
+## API
+
+Toutes les routes VPS nécessitent `Authorization: Bearer BOT_API_SECRET`.
+
+| Route | Méthode | Objet |
+|---|---|---|
+| /api/state | GET | État, publications, commandes, règles, configuration, audit |
+| /api/leaks | GET | Recherche q/category/tag/archived/page/limit |
+| /api/leaks | POST | action create/edit/archive/restore/delete |
+| /api/catalog | GET | Catalogue public uniquement |
+| /api/rules | GET/POST | Lecture et remplacement des règles |
+| /api/commands | GET/POST | Lecture et remplacement des commandes |
+| /api/config | GET/POST | Schéma, valeurs et patch validé |
+| /api/audit | GET | Journal, filtres action et limit |
+
+POST : Content-Type application/json, maximum 32 Kio. Limite de 240 requêtes/minute
+par adresse réseau directe. Le proxy doit aussi limiter les tentatives publiques.
+Les erreurs portent un identifiant de requête, jamais les secrets.
+
+## Déploiements
+
+Oracle Free : installer Node 22, cloner le dépôt, `npm --prefix bot ci`, renseigner
+`bot/.env`, `npm run deploy`, puis `pm2 start bot/ecosystem.config.cjs`, `pm2 save`
+et `pm2 startup`. L’application gère SIGINT/SIGTERM et les erreurs fatales ; PM2
+relance les sorties et discord.js gère la reconnexion Gateway.
+
+Exposer l’API privée via un reverse proxy HTTPS (Caddy :
+`api.votre-domaine.fr { reverse_proxy 127.0.0.1:3001 }`). Ouvrir 80/443 dans
+l’ingress Oracle et le pare-feu, garder 3001 fermé publiquement. Configurer ensuite
+BOT_API_URL dans Vercel et redéployer le panel. Les instructions détaillées Oracle
+et les commandes Vercel sont complétées pendant la livraison.
+
+Vercel : root `web`, framework Other, build `npm run build`, sortie `dist`, Node
+22.x. Le projet est déjà lié à GitHub/main ; aucun daemon du bot n’est envoyé dans
+ce déploiement. Les réglages de build proviennent de web/vercel.json.
+
+## Changelog de la passe
+
+Intégration finale du bot : les clés sécurité/automod ajoutées sont exposées dans
+le registre Discord et le panel ; les listes de rôles sont éditables en JSON.
+Les paramètres opérationnels de verrouillage restent dans /raidmode pour préserver
+leurs snapshots. Le reste des métadonnées est partagé entre les deux interfaces.
+
+Le panel conserve ses contrats HTML et reçoit un contrôleur visuel séparé :
+mesh/grain SVG, indicateur de navigation, confirmations dialog accessibles,
+toasts, compteur animé, aperçu animé et interactions de pointeur centralisées.
+
+Les confirmations natives sont remplacées par une modal glass. Les annulations
+ne déclenchent aucun appel API ; le texte reste échappé. Les interactions de
+chargement et navigation utilisent des hooks visuels avec fallback sans animation.
+
+Tokens de réglage dans glass.css : --mesh-opacity, --mesh-duration, --glass-blur,
+--glass-distortion, --spotlight-opacity, --tilt-max et --magnetic-distance.
+Animations désactivées en prefers-reduced-motion, interactions 3D limitées au
+pointeur fin et rendu simplifié sur appareils à faible mémoire.
+
+Polices Space Grotesk et Inter auto-hébergées dans web/public/fonts/ avec leurs
+licences OFL. Le build et le serveur local servent les nouveaux assets visuels.
+Les parcours navigateur utilisent la nouvelle modal, y compris son annulation.
+
+Après inspection desktop : limite du magnétisme corrigée pour éviter un décalage
+après défilement, notifications identiques regroupées, contraste des champs accru.
+Un troisième scénario vérifie le dock mobile connecté, tous les onglets et le
+mode mouvement réduit. La sidebar reste ancrée à la fenêtre et indépendante du contenu.
+
+Refonte visuelle demandée : couche `web/public/glass.css` et contrôleur
+`effects.js`, ajoutés sans changer les IDs ni les routes/API des formulaires.
+Fond aurora CSS, grain SVG, verre avec distorsion limitée aux reflets, spotlight,
+tilt/magnétisme adaptés au pointeur, transitions, modal de confirmation et toasts.
+Les détails de réglage et les captures seront documentés après validation.
+
+- Monorepo poussé sur GitHub ; projet Vercel créé et relié.
+- Runtime scindé, signaux/erreurs fatales, chemins indépendants du cwd et isolation.
+- Permissions manuelles/automatiques renforcées ; faux succès supprimés.
+- Catalogue public, restauration d’archive, API de recherche et audit dédiées.
+- Moteur de rôles avec réconciliation concurrente, validation et diagnostic.
+- Tests API/runtime/rôles/Chromium et CI ajoutés.
+- Secrets Vercel configurés après autorisation ; URL VPS encore à renseigner.
+- Demande suivante intégrée : refonte visuelle Liquid Glass complète, sans changer
+  les contrats des formulaires, routes et données. Captures inspectées et parcours
+  de régression validés, y compris annulation de confirmation et mouvement réduit.
+
+L’incident de test d’une passe précédente est archivé dans docs/HISTORY.md : footer
+local remis à `Alln UTILS`, ancienne valeur exacte inconnue ; sauvegarde locale dans
+bot/backups/test-recovery-config.json. Les tests actuels utilisent uniquement des
+dossiers temporaires.

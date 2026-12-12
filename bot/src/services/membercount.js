@@ -1,4 +1,5 @@
 import { ChannelType, Events } from 'discord.js';
+import { allowedGuilds, isAllowedGuild } from '../scope.js';
 import { getConfig, onConfigChange } from '../config.js';
 import { log } from '../logger.js';
 import { ensureInChannel, isInChannel, leaveChannel } from './voiceManager.js';
@@ -46,7 +47,7 @@ async function findGuildAndChannel(client) {
   const config = getConfig();
   if (!config.memberCountEnabled || !config.memberCountChannelId) return null;
 
-  for (const guild of client.guilds.cache.values()) {
+  for (const guild of allowedGuilds(client)) {
     const channel = guild.channels.cache.get(config.memberCountChannelId)
       ?? (await guild.channels.fetch(config.memberCountChannelId).catch(() => null));
     if (channel?.type === ChannelType.GuildVoice) return { guild, channel };
@@ -139,8 +140,9 @@ export async function ensureBotInChannel(client) {
 }
 
 function bindListeners(client) {
-  const onMemberChange = () => { updateMemberCount(client).catch(() => null); };
+  const onMemberChange = member => { if (isAllowedGuild(member?.guild)) updateMemberCount(client).catch(() => null); };
   const onVoiceOrPresence = (...args) => {
+    if (!args.some(arg => isAllowedGuild(arg?.guild))) return;
     const template = String(getConfig().memberCountTemplate ?? '');
     if (template.includes('{online}') || args.length > 0) {
       updateMemberCount(client).catch(() => null);
@@ -167,7 +169,7 @@ function unbindListeners(client) {
 }
 
 export async function startMemberCountService(client) {
-  stopMemberCountService(client);
+  await stopMemberCountService(client);
 
   state.offConfigChange = onConfigChange((patch) => {
     if (WATCHED_KEYS.some((key) => key in patch)) {
@@ -206,7 +208,7 @@ export async function stopMemberCountService(client) {
   state.offConfigChange = null;
 
   if (client) {
-    for (const guild of client.guilds.cache.values()) {
+    for (const guild of allowedGuilds(client)) {
       if (isInChannel(guild, getConfig().memberCountChannelId)) {
         await leaveChannel(guild).catch(() => null);
       }

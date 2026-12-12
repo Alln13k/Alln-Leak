@@ -1,4 +1,5 @@
 import { getConfig } from './config.js';
+import { moderateAutomatically } from './services/moderationAccess.js';
 import { countWarns } from './db.js';
 import { log } from './logger.js';
 
@@ -22,7 +23,7 @@ export async function applyWarnThresholds(client, guild, member, { moderator = n
   const by = moderator ? `<@${moderator}>` : 'automod';
 
   if (count === config.mute) {
-    await member.timeout(MUTE_DURATION_MS, `Warns — ${reason}`).catch(() => null);
+    await moderateAutomatically(member, 'mute', `Warns — ${reason}`, { moderatorId: moderator, duration: MUTE_DURATION_MS });
     await log(client, 'moderation', 'mute', {
       guild,
       title: 'Mute automatique — seuil de warns',
@@ -38,7 +39,7 @@ export async function applyWarnThresholds(client, guild, member, { moderator = n
 
   if (count === config.kick) {
     if (member.kickable) {
-      await member.kick(`Warns — ${reason}`).catch(() => null);
+      await moderateAutomatically(member, 'kick', `Warns — ${reason}`, { moderatorId: moderator });
       await log(client, 'moderation', 'kick', {
         guild,
         title: 'Kick automatique — seuil de warns',
@@ -54,7 +55,7 @@ export async function applyWarnThresholds(client, guild, member, { moderator = n
   }
 
   if (count === config.ban) {
-    await guild.members.ban(member.id, { reason: `Warns — ${reason}` }).catch(() => null);
+    await moderateAutomatically(member, 'ban', `Warns — ${reason}`, { moderatorId: moderator });
     await log(client, 'moderation', 'ban', {
       guild,
       title: 'Ban automatique — seuil de warns',

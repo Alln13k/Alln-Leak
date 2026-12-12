@@ -1,4 +1,6 @@
 import { getConfig } from '../config.js';
+import { isAllowedGuild } from '../scope.js';
+import { moderateAutomatically } from './moderationAccess.js';
 import { getSecurityState, saveSecurityState } from '../db.js';
 import { buildEmbed } from '../embeds.js';
 import { log } from '../logger.js';
@@ -29,6 +31,8 @@ export function pruneJoinTimes(windowSeconds = 300) {
 }
 
 export async function handleSecurityJoin(client, member) {
+  if (!isAllowedGuild(member?.guild)) return { triggered: false, count: 0 };
+  if (!getConfig().securityEnabled) return { triggered:false,count:0 };
   const settings = securitySettings();
   const now = Date.now();
   const state = getSecurityState();
@@ -73,7 +77,8 @@ export async function handleSecurityJoin(client, member) {
 }
 
 export async function handleNewAccountLink(client, message) {
-  if (!message.guild || message.author?.bot || message.deleted) return false;
+  if (!isAllowedGuild(message.guild) || message.author?.bot || message.deleted) return false;
+  if (!getConfig().securityEnabled) return false;
   if (!(LINK_PATTERN.test(message.content ?? '') || INVITE_PATTERN.test(message.content ?? ''))) return false;
 
   const settings = securitySettings();
@@ -84,14 +89,14 @@ export async function handleNewAccountLink(client, message) {
   const ageDays = (Date.now() - member.user.createdTimestamp) / 86_400_000;
   if (ageDays >= settings.newAccountDays) return false;
 
-  await message.delete().catch(() => null);
+  await message.delete();
 
   let result = 'ok';
   try {
     if (settings.raidAction === 'ban') {
-      await message.guild.members.ban(member.id, { reason: 'Compte récent — lien externe' });
+      await moderateAutomatically(member, 'ban', 'Compte récent — lien externe');
     } else {
-      await member.kick('Compte récent — lien externe');
+      await moderateAutomatically(member, 'kick', 'Compte récent — lien externe');
     }
   } catch (err) {
     result = `échec: ${err.message}`;

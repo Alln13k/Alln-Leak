@@ -41,7 +41,7 @@ function makeInteraction({
     roles: {
       everyone: { id: 'everyone' },
       cache: new Map([['123456789012345678', { id: '123456789012345678' }]]),
-      fetch: async () => null,
+      fetch: async () => ({id:'123456789012345678',editable:true,managed:false,permissions:{has:()=>false}}),
     },
     members: { cache: new Map(), fetch: async () => new Map(), me: { voice: { channelId: null } } },
     memberCount: 42,
@@ -51,6 +51,7 @@ function makeInteraction({
     },
   };
   const member = {
+    guild,
     id: userId,
     user: { id: userId, tag: 'admin#0001', username: 'admin' },
     permissions: { has: () => true },

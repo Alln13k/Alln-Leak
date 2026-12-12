@@ -1,4 +1,5 @@
 import { Events } from 'discord.js';
+import { isAllowedGuild } from '../scope.js';
 import { getConfig } from '../config.js';
 import { log } from '../logger.js';
 
@@ -23,7 +24,7 @@ export function renderWelcomeMessage(template, member, guild) {
 }
 
 export async function sendWelcomeMessage(client, member, channelOverride = null) {
-  if (!member?.guild || member.user?.bot) return false;
+  if (!isAllowedGuild(member?.guild) || member.user?.bot) return false;
 
   const config = getConfig();
   if (!config.welcomeEnabled || !config.welcomeMessage) return false;

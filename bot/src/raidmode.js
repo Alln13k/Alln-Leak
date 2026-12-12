@@ -3,6 +3,7 @@ import { getConfig, setConfigValue } from './config.js';
 import { buildEmbed } from './embeds.js';
 import { getSecurityState, saveSecurityState } from './db.js';
 import { log } from './logger.js';
+import { assertGuild } from './scope.js';
 
 const LOCK_KEYS = [
   'SendMessages',
@@ -48,6 +49,7 @@ function takeSnapshots(channelIds) {
 }
 
 export async function lockChannel(guild, channelId, reason = 'Raid mode activé') {
+  assertGuild(guild);
   const channel = guild.channels.cache.get(channelId)
     ?? (await guild.channels.fetch(channelId).catch(() => null));
   if (!isLockable(channel)) return false;
@@ -57,20 +59,20 @@ export async function lockChannel(guild, channelId, reason = 'Raid mode activé'
   saveSnapshots({ [channelId]: snapshots[channelId] });
 
   await channel.permissionOverwrites
-    .edit(guild.roles.everyone, LOCK_PERMISSIONS, { reason })
-    .catch(() => null);
+    .edit(guild.roles.everyone, LOCK_PERMISSIONS, { reason });
   return true;
 }
 
 export async function unlockChannel(guild, channelId, reason = 'Raid mode désactivé') {
+  assertGuild(guild);
   const channel = guild.channels.cache.get(channelId)
     ?? (await guild.channels.fetch(channelId).catch(() => null));
   if (!isLockable(channel)) return false;
 
   const snapshot = takeSnapshots()[channelId];
+  if (!snapshot) return false;
   await channel.permissionOverwrites
-    .edit(guild.roles.everyone, restoreFromSnapshot(snapshot), { reason })
-    .catch(() => null);
+    .edit(guild.roles.everyone, restoreFromSnapshot(snapshot), { reason });
 
   const snapshots = takeSnapshots();
   delete snapshots[channelId];
@@ -79,6 +81,7 @@ export async function unlockChannel(guild, channelId, reason = 'Raid mode désac
 }
 
 export async function enableRaidMode(client, guild, { by = null, auto = false, channelIds = null } = {}) {
+  assertGuild(guild);
   const config = getConfig();
   const targets = channelIds ?? config.raidModeLockedChannels ?? [];
   let changed = 0;
@@ -105,7 +108,8 @@ export async function enableRaidMode(client, guild, { by = null, auto = false, c
 }
 
 export async function disableRaidMode(client, guild, { by = null } = {}) {
-  const targets = getConfig().raidModeLockedChannels ?? [];
+  assertGuild(guild);
+  const targets = [...new Set([...(getConfig().raidModeLockedChannels ?? []), ...Object.keys(takeSnapshots())])];
   let changed = 0;
 
   for (const channelId of targets) {
@@ -126,6 +130,7 @@ export async function disableRaidMode(client, guild, { by = null } = {}) {
 }
 
 export async function panic(client, guild, { by = null } = {}) {
+  assertGuild(guild);
   const config = getConfig();
   const channels = guild.channels.cache.filter(isLockable).map((channel) => channel.id);
   const merged = [...new Set([...(config.raidModeLockedChannels ?? []), ...channels])];

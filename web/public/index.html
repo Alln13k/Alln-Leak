@@ -1,11 +1,80 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alln Leak — Administration</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
-<body><header><span>ALLN / ADMINISTRATION</span><h1>Publications et accès</h1><p>Le centre de gestion du serveur Discord.</p></header><main>
-<section><h2>Connexion administrateur</h2><form id="login"><label>Clé du panel<input id="key" type="password" required autocomplete="off"></label><button>Connecter et synchroniser</button></form><button id="logout" type="button">Déconnexion</button><p id="status" role="status">En attente de connexion.</p></section>
-<section><h2>Publier une ressource</h2><form id="publication"><label>Identifiant (vide pour créer)<input name="id"></label><label>Titre<input name="title" maxlength="200" required></label><label>Description<textarea name="description" maxlength="3000" required></textarea></label><label>Catégorie<input name="category" maxlength="80" required></label><label>Tags, séparés par des virgules<input name="tags"></label><label>Lien HTTPS<input name="url" type="url"></label><h3>Aperçu</h3><article id="preview"></article><button>Enregistrer et envoyer sur Discord</button></form></section>
-<section><h2>Publications</h2><label>Filtrer<input id="search" type="search"></label><div id="leaks"></div></section>
-<section><h2>Règles de rôles automatiques</h2><p>Une règle contrôle un rôle cible. Les modifications sont synchronisées sous cinq minutes ou lors du prochain événement membre.</p><form id="rule"><label>Condition<select name="type"><option value="customStatus">Statut personnalisé contient</option><option value="activity">Activité contient</option><option value="status">Présence (online / idle / dnd / offline)</option><option value="tag">Tag du serveur (ID guilde)</option><option value="role">Possède le rôle (ID)</option><option value="boost">Boost actif</option></select></label><label>Valeur<input name="value"></label><label>ID du rôle cible<input name="roleId" pattern="[0-9]{15,22}" required></label><button>Ajouter la règle</button></form><div id="rules"></div></section>
-<section><h2>Commandes personnalisées</h2><p>Utilisation Discord : /action nom:nom. Variables disponibles : {user} et {server}.</p><form id="command"><label>Nom<input name="name" pattern="[a-z0-9_-]{1,32}" maxlength="32" required></label><label>Réponse<textarea name="response" maxlength="1800" required></textarea></label><label>Accès<select name="access"><option value="everyone">Tous les membres</option><option value="staff">Staff</option><option value="admin">Administrateurs</option></select></label><label><input name="enabled" type="checkbox" checked>Activée</label><label><input name="ephemeral" type="checkbox" checked>Réponse visible uniquement par son auteur</label><button>Enregistrer la commande</button></form><div id="commands"></div></section>
-<section><h2>Configuration du bot</h2><p>Les paramètres enregistrés prennent effet sans redémarrage.</p><form id="settings"><div id="config-fields"></div><button>Enregistrer les modifications</button></form></section>
-<section><h2>Activité du panel</h2><p id="bot-state">État inconnu</p><button id="refresh" type="button">Actualiser</button><div id="audit"></div></section>
-</main><footer>Alln Leak · Panel administrateur</footer></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Le catalogue de ressources de la communauté Alln."
+    />
+    <title>Alln — Ressources</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/catalog.js" defer></script>
+  </head>
+  <body class="catalog-page">
+    <header class="public-header">
+      <a class="brand" href="/">ALLN<span>LEAK</span></a>
+      <nav aria-label="Navigation">
+        <a href="#catalogue">Ressources</a
+        ><a href="/admin.html">Administration ↗</a>
+      </nav>
+    </header>
+    <main class="public-main">
+      <div class="hero">
+        <p class="eyebrow">BIBLIOTHÈQUE COMMUNAUTAIRE</p>
+        <h1>Les bonnes ressources.<br /><span>Au même endroit.</span></h1>
+        <p>
+          Parcourez les publications sélectionnées par l’équipe. Cherchez un
+          sujet, explorez une catégorie, gardez ce qui vous est utile.
+        </p>
+        <a class="primary-link" href="#catalogue">Explorer le catalogue ↓</a>
+      </div>
+      <section id="catalogue" aria-labelledby="catalogue-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LE CATALOGUE</p>
+            <h2 id="catalogue-title">À découvrir</h2>
+          </div>
+          <p id="total">Chargement…</p>
+        </div>
+        <form id="catalog-search" class="filter-bar">
+          <label
+            >Rechercher<input
+              name="q"
+              type="search"
+              placeholder="Un outil, un sujet, un mot-clé…"
+              maxlength="200" /></label
+          ><label
+            >Catégorie<select name="category">
+              <option value="">Toutes les catégories</option>
+            </select></label
+          ><label
+            >Tag<input
+              name="tag"
+              maxlength="30"
+              placeholder="Tous les tags" /></label
+          ><button>Rechercher</button>
+        </form>
+        <p
+          id="catalog-status"
+          class="notice"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div id="catalog-items" class="resource-grid"></div>
+        <div class="pagination">
+          <button id="previous" type="button" class="secondary" disabled>
+            ← Précédent</button
+          ><span id="page">Page 1</span
+          ><button id="next" type="button" class="secondary" disabled>
+            Suivant →
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer class="public-footer">
+      <span>ALLN · Le partage, organisé.</span
+      ><a href="/admin.html">Panel du serveur ↗</a>
+    </footer>
+  </body>
+</html>
