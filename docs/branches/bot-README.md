@@ -19,6 +19,7 @@ bot/
 docs/ORACLE.md             installation Oracle Free, PM2, HTTPS, sauvegarde
 .github/workflows/ci.yml   tests et vérifications à chaque push
 package.json               raccourcis depuis la racine
+web/vercel.json            garde-fou désactivant Vercel ; aucun code du site
 README.md                  passation de cette branche
 ```
 
@@ -67,6 +68,9 @@ la branche web ; les parcours complets bot/panel restent dans main.
 - 12 décembre 2026 : branche bot séparée sans modifier le comportement du bot.
   Conservation du dossier bot/, des dépendances verrouillées et du guide Oracle.
   Workflow autonome : installation bot, tests Node et vérifications isolées.
+  Les 10 tests et les vérifications des 27 commandes passent dans un export isolé ;
+  le workflow GitHub 48974033511 est vert. Un fichier minimal web/vercel.json
+  empêche les futurs pushs du bot de créer des déploiements Vercel.
 - À faire : installer le bot sur Oracle, renseigner Discord et le salon cible,
   activer les intents nécessaires, vérifier les permissions et relier BOT_API_URL.
 - Pour les prochaines modifications, utiliser cette branche et mettre à jour ce

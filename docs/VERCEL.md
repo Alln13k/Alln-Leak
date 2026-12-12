@@ -15,6 +15,10 @@ https://github.com/Alln13k/Alln-Leak, branche production `web` après séparatio
 Les fonctions `web/api/` et `web/lib/` restent côté serveur. Le bot, ses données
 et son daemon ne sont pas hébergés sur Vercel.
 
+`git.deploymentEnabled` n’autorise que la branche `web`. La branche bot possède
+un `web/vercel.json` minimal désactivant les déploiements, sans code de site.
+Référence : https://vercel.com/docs/project-configuration/git-configuration.
+
 BOT_API_SECRET et PANEL_ADMIN_KEY sont déjà configurés comme secrets de production
 après autorisation explicite. BOT_API_URL doit être ajouté quand le bot Oracle et
 son HTTPS sont installés. Aucun secret n’a de préfixe public.

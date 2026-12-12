@@ -1,6 +1,6 @@
 {
   "origin": "https://alln-leak-panel.vercel.app",
-  "at": "2026-12-12T12:05:37.969Z",
+  "at": "2026-12-12T12:28:48.635Z",
   "checks": [
     {
       "path": "/",
@@ -25,6 +25,13 @@
     },
     {
       "path": "/glass.css",
+      "status": 200,
+      "ok": true,
+      "contentType": "text/css; charset=utf-8",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/rounded.css",
       "status": 200,
       "ok": true,
       "contentType": "text/css; charset=utf-8",
@@ -60,6 +67,13 @@
     },
     {
       "path": "/fonts/syne.woff2",
+      "status": 200,
+      "ok": true,
+      "contentType": "font/woff2",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    },
+    {
+      "path": "/fonts/manrope.woff2",
       "status": 200,
       "ok": true,
       "contentType": "font/woff2",

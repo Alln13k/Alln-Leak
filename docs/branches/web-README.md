@@ -60,6 +60,7 @@ La clé administrateur ne remplace pas un futur OAuth multi-utilisateur.
 
 - Projet : `alln-leak-panel`, équipe `mrfayzlis-projects`.
 - Production Branch : `web` ; Root Directory : `web`.
+- git.deploymentEnabled autorise uniquement web (autres branches désactivées).
 - Framework : Other ; Build : `npm run build` ; Output : `dist` ; Node : 22.x.
 - Les secrets existants sont conservés. BOT_API_URL sera renseigné après le VPS.
 - [Site](https://alln-leak-panel.vercel.app),
@@ -73,6 +74,10 @@ indisponibilité explicite (503), aucune donnée fictive en production.
 
 - 12 décembre 2026 : création de la branche web autonome, conservation du dossier
   web/ et des routes existantes, README dédié, CI build et tests du proxy.
+  Le test du proxy et le build passent dans un export isolé ; le workflow GitHub
+  48974032778 est vert. Vercel confirme la production sur web, racine web.
+  Production READY du code 04bd665, contrôlée à 13 h 28 (Paris) : 18 vérifications
+  réussies, aucune erreur JavaScript ; rapport et captures live dans docs/.
 - Même intervention : coins arrondis, Manrope grasse auto-hébergée, liquid glass,
   flottement et tilt 3D ; contrôle desktop/mobile et mouvement réduit dans main.
 - À faire : installer le bot Oracle depuis la branche bot, définir BOT_API_URL,

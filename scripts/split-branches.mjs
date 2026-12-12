@@ -25,7 +25,7 @@ try {
     };
     const run = (args, options = {}) => git(args, { env, ...options });
     run(["read-tree", source]);
-    const files = run(["ls-files", "-z"]).split("\0");
+    const files = run(["ls-files", "-z"]).split("\0").filter(Boolean);
     const keep = (file) =>
       file.startsWith(`${name}/`) ||
       file === ".gitignore" ||
@@ -70,6 +70,9 @@ try {
         2,
       ) + "\n",
     );
+    if (name === "bot") {
+      put("web/vercel.json", JSON.stringify({ git: { deploymentEnabled: false } }) + "\n");
+    }
     if (name === "web") {
       put(
         "web/tests/proxy.test.js",

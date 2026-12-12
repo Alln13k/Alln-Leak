@@ -16,6 +16,22 @@ synchroniser des branches ayant ensuite évolué séparément : travailler direc
 sur la branche concernée. Les tests croisés bot/panel restent dans main.
 Le nettoyage du découpage vérifie le chemin absolu de son répertoire temporaire.
 
+Branches publiées : bot `54d7e2d`, web `fc774f8` (points de séparation).
+Leurs workflows GitHub sont verts : 48974033511 (bot), 48974032778 (web).
+Des exports isolés passent 10 tests bot + vérifications des 27 commandes,
+et 1 test de proxy web + build. Les 4 parcours Chromium passent (25,3 s).
+Vercel confirme Production Branch `web`, Root Directory `web` ; les secrets
+existants restent en place. La configuration Git n’autorise que web à déclencher
+un déploiement. La branche bot contient uniquement un garde-fou
+`web/vercel.json` désactivant Vercel, sans code du site. Un premier aperçu bot
+avait échoué faute de site avant l’ajout de ce garde-fou ; la production est intacte.
+
+Production vérifiée le 12 décembre 2026 à 13 h 28 (Paris) : commit web `04bd665`,
+déploiement READY `alln-leak-panel-cmzfsd71z-mrfayzlis-projects.vercel.app`.
+Le domaine stable passe les 18 contrôles HTTP/navigateur, sans erreur JavaScript.
+Captures live actualisées dans docs/screenshots/ et rapport docs/live-verification.json.
+Les API 503 restent attendues tant que le bot Oracle n’est pas raccordé.
+
 ## Ajustement visuel — verre arrondi et texte gras
 
 Nouvelle demande : panneaux liquid glass arrondis, typographie plus grasse et
